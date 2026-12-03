@@ -1,5 +1,5 @@
 // Unnamed technique, shader PSOcean
-// Ocean PBR Shader (Cook-Torrance GGX + Split-Sum Sky IBL + Height-Driven Crest SSS)
+// Ocean PBR Shader (Cook-Torrance GGX + Split-Sum Sky IBL + Height-Driven Crest SSS + Z-Fog)
 /*$(ShaderResources)*/
 
 #include "CookTorrance.hlsl"
@@ -156,16 +156,21 @@ PSOutput PSOcean(PSInput input)
     float baseRoughness = max(float(/*$(Variable:_WaterRoughness)*/), 0.04f);
     float effectiveRoughness = sqrt(saturate(baseRoughness * baseRoughness + 2.0f * filteredVariance));
 
-    // 5. Direct Solar Disk Specular via CookTorrance.hlsl (parallel sun anchored to cameraPos)
-    float3 sunPos = /*$(Variable:_SunPosition)*/;
+    // 5. Direct Solar Disk Specular via CookTorrance.hlsl (directional sun from azimuth/elevation angles)
+    float sunAzimuthRad   = radians(float(/*$(Variable:_SunAzimuth)*/));
+    float sunElevationRad = radians(float(/*$(Variable:_SunElevation)*/));
+
+    float cosElev = cos(sunElevationRad);
+    float3 L_sun = normalize(float3(
+        cosElev * sin(sunAzimuthRad),
+        sin(sunElevationRad),
+        cosElev * cos(sunAzimuthRad)
+    ));
+
     float3 sunColor = float3(1.00f, 0.96f, 0.88f);
     float sunIntensity = float(/*$(Variable:_SunIntensity)*/);
 
-    float3 camToSun = sunPos - cameraPos;
-    float camToSunDist = max(length(camToSun), 1e-3f);
-    float3 L_sun = camToSun / camToSunDist;
-
-    float sunAngularRadius = max(float(/*$(Variable:_SunAngularRadius)*/), 2.0f / camToSunDist);
+    float sunAngularRadius = max(float(/*$(Variable:_SunAngularRadius)*/), 1e-4f);
     const float virtualSunDist = 10000.0f;
     float3 virtualSunPos = input.worldPos + L_sun * virtualSunDist;
     float sunRadius = virtualSunDist * sunAngularRadius;
@@ -260,7 +265,15 @@ PSOutput PSOcean(PSInput input)
     float3 hdrColor = underwaterTotal + skySpecular + directSpecular;
     float3 ldrColor = ACESFilm(hdrColor);
 
+    // 10. Exponential Distance Z-Fog (matches CSSkybox horizon _FogColor seamlessly)
+    float3 fogColor  = /*$(Variable:_FogColor)*/;
+    float fogDist    = max(0.0f, dist - float(/*$(Variable:_FogStart)*/));
+    float fogDensity = float(/*$(Variable:_FogDensity)*/);
+    float fogFactor  = saturate(1.0f - exp(-pow(fogDist * fogDensity, 2.0f)));
+    ldrColor = lerp(ldrColor, fogColor, fogFactor);
+
     ret.colorTarget = float4(ldrColor, 1.0f);
+
     return ret;
 }
 

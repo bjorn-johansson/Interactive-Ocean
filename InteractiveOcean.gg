@@ -873,12 +873,6 @@
             }
         },
         {
-            "name": "_SunPosition",
-            "type": "Float3",
-            "dflt": "1,1,1",
-            "visibility": "User"
-        },
-        {
             "name": "SimulationSizeInMeters1",
             "comment": "Side of the simulation size. Should not be bigger than the WS size of the geometry it's applied to as its a waste of detail. Tiling is derived from this.",
             "type": "Uint",
@@ -964,6 +958,30 @@
                 "UIHint": "Slider",
                 "min": "0.01",
                 "max": "0.04"
+            },
+            "UIGroup": "WaterMaterial"
+        },
+        {
+            "name": "_SunAzimuth",
+            "type": "Float",
+            "dflt": "6",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "-180",
+                "max": "180"
+            },
+            "UIGroup": "WaterMaterial"
+        },
+        {
+            "name": "_SunElevation",
+            "type": "Float",
+            "dflt": "-5",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "-15",
+                "max": "90"
             },
             "UIGroup": "WaterMaterial"
         },
@@ -1369,14 +1387,6 @@
             "entryPoint": "CSSkybox",
             "resources": [
                 {
-                    "name": "_Depth",
-                    "access": "SRV",
-                    "type": "Texture",
-                    "texture": {
-                        "viewType": "Float"
-                    }
-                },
-                {
                     "name": "_RenderTarget",
                     "access": "UAV",
                     "type": "Texture"
@@ -1385,6 +1395,21 @@
             "samplers": [
                 {
                     "name": "LinearWrap"
+                }
+            ]
+        },
+        {
+            "name": "CSBuildOceanIndices",
+            "fileName": "BuildIndices.hlsl",
+            "entryPoint": "CSBuildOceanIndices",
+            "resources": [
+                {
+                    "name": "_OceanIndices",
+                    "access": "UAV",
+                    "type": "Buffer",
+                    "buffer": {
+                        "type": "Uint"
+                    }
                 }
             ]
         }
@@ -1839,6 +1864,7 @@
                     {},
                     {},
                     {},
+                    {},
                     {}
                 ],
                 "connections": [
@@ -1859,7 +1885,7 @@
                 "pixelShader": {
                     "name": "PSOcean"
                 },
-                "countPerInstance": 25141254,
+                "countPerInstance": 1572864,
                 "depthTargetClear": true,
                 "depthTest": "Greater",
                 "frontIsCounterClockwise": false,
@@ -1867,20 +1893,24 @@
                     "node": "RenderTarget"
                 },
                 "vertexBuffer": {
-                    "node": "RenderTarget"
+                    "node": "DummyBuffer",
+                    "pin": "resource"
                 },
                 "indexBuffer": {
-                    "node": "RenderTarget"
+                    "node": "BuildIndices",
+                    "pin": "_OceanIndices"
                 },
                 "instanceBuffer": {
                     "node": "RenderTarget"
                 },
                 "colorTargets": [
                     {
-                        "node": "RenderTarget",
-                        "pin": "resource"
+                        "node": "DrawSkybox",
+                        "pin": "_RenderTarget"
                     },
-                    {},
+                    {
+                        "node": "DrawSkybox"
+                    },
                     {},
                     {},
                     {},
@@ -1898,11 +1928,11 @@
             "resourceTexture": {
                 "name": "RenderTarget",
                 "editorPos": [
-                    1751.0,
-                    50.0
+                    1655.0,
+                    130.0
                 ],
                 "format": {
-                    "format": "RGBA32_Float"
+                    "format": "RGBA8_Unorm"
                 },
                 "size": {
                     "multiply": [
@@ -1917,8 +1947,8 @@
             "resourceTexture": {
                 "name": "DepthTarget",
                 "editorPos": [
-                    1755.0,
-                    -14.0
+                    1803.0,
+                    66.0
                 ],
                 "format": {
                     "format": "D32_Float"
@@ -1936,23 +1966,17 @@
             "actionComputeShader": {
                 "name": "DrawSkybox",
                 "editorPos": [
-                    2335.0,
-                    -14.0
+                    1765.0,
+                    130.0
                 ],
                 "linkProperties": [
-                    {},
                     {}
                 ],
                 "connections": [
                     {
-                        "srcPin": "_Depth",
-                        "dstNode": "Node",
-                        "dstPin": "depthTarget"
-                    },
-                    {
                         "srcPin": "_RenderTarget",
-                        "dstNode": "Node",
-                        "dstPin": "colorTarget0"
+                        "dstNode": "RenderTarget",
+                        "dstPin": "resource"
                     }
                 ],
                 "shader": {
@@ -1964,6 +1988,64 @@
                         720,
                         1
                     ]
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "BuildIndices",
+                "editorPos": [
+                    1733.0,
+                    2.0
+                ],
+                "linkProperties": [
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "_OceanIndices",
+                        "dstNode": "_OceanIndices",
+                        "dstPin": "resource"
+                    }
+                ],
+                "shader": {
+                    "name": "CSBuildOceanIndices"
+                },
+                "dispatchSize": {
+                    "multiply": [
+                        512,
+                        512,
+                        1
+                    ]
+                }
+            }
+        },
+        {
+            "resourceBuffer": {
+                "name": "_OceanIndices",
+                "editorPos": [
+                    1564.0,
+                    18.0
+                ],
+                "transient": false,
+                "format": {
+                    "type": "Uint"
+                },
+                "count": {
+                    "multiply": 1572864
+                }
+            }
+        },
+        {
+            "resourceBuffer": {
+                "name": "DummyBuffer",
+                "comment": "Indexed drawing requires a vertex buffer",
+                "editorPos": [
+                    1723.0,
+                    -46.0
+                ],
+                "format": {
+                    "type": "Float"
                 }
             }
         }

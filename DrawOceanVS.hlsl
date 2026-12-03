@@ -9,38 +9,37 @@ struct VSInput
 
 struct VSOutput // AKA PSInput
 {
-    float4 position : SV_POSITION;
-    float3 worldPos : TEXCOORD0;
-    float2 baseXZ   : TEXCOORD1;
+    float4 position     : SV_POSITION;
+    float3 worldPos     : TEXCOORD0;
+    float2 baseXZ       : TEXCOORD1;
     float3 displacement : TEXCOORD2;
 };
 
 VSOutput VSmain(VSInput input)
 {
     VSOutput ret = (VSOutput)0;
+    
+    const uint quadCount = 512u;
+    const uint vertCountSide = quadCount + 1u;
+    float simWSSize = float(/*$(Variable:_WorldPatchSizeSide)*/);
 
-    const uint quadCount = 2047u;
-    float simWSSize = /*$(Variable:_WorldPatchSizeSide)*/;
-
-    uint quadID = input.vertexID / 6u;
-    uint corner = input.vertexID % 6u;
-
-    // Clockwise quad triangles (front-facing from +Y)
-    const uint2 offsets[6] = {
-        uint2(0, 0), uint2(0, 1), uint2(1, 0),
-        uint2(1, 0), uint2(0, 1), uint2(1, 1)
-    };
-
-    uint2 gridCoord = uint2(quadID % quadCount, quadID / quadCount) + offsets[corner];
-
-    // Normalized [0, 1] UV across the 100x100m patch
+    uint2 gridCoord = uint2(input.vertexID % vertCountSide, input.vertexID / vertCountSide);
+    // Normalized [0, 1] -> [-1, 1] grid coordinates
     float2 gridUV = float2(gridCoord) / float(quadCount);
+    float2 ndc = gridUV * 2.0f - 1.0f;
 
-    // Centered [-50, 50] simulation-space base position
+    // Linear + cubic blend prevents sub-millimeter triangles at ndc = 0 while stretching to the horizon
+    float2 ndc2 = ndc * ndc;
+    float2 warped = lerp(ndc, ndc * ndc2, 1.f);
+
+    // Anchor patch center to CameraPos (snapped to 10m grid so vertices don't swim as camera moves)
+    float3 cameraPos = /*$(Variable:CameraPos)*/;
+    float2 patchCenter = floor(cameraPos.xz / 10.0f) * 10.0f;
+
     float3 basePos = float3(
-        (gridUV.x - 0.5f) * simWSSize,
+        patchCenter.x + warped.x * (0.5f * simWSSize),
         0.0f,
-        (gridUV.y - 0.5f) * simWSSize
+        patchCenter.y + warped.y * (0.5f * simWSSize)
     );
 
     float layerSimulationSizes[4] = {
@@ -56,7 +55,7 @@ VSOutput VSmain(VSInput input)
         /*$(Variable:_UseLayer3)*/,
         /*$(Variable:_UseLayer4)*/
     };
-    
+
     float3 totalDisplacement = float3(0.0f, 0.0f, 0.0f);
     [unroll]
     for (int i = 0; i < 4; ++i)
@@ -70,12 +69,13 @@ VSOutput VSmain(VSInput input)
 
     float3 worldPos = basePos + totalDisplacement;
 
-    ret.position = mul(float4(worldPos, 1.0f), /*$(Variable:ViewProjMtx)*/);
-    ret.worldPos = worldPos;
-    ret.baseXZ = basePos.xz;
+    ret.position     = mul(float4(worldPos, 1.0f), /*$(Variable:ViewProjMtx)*/);
+    ret.worldPos     = worldPos;
+    ret.baseXZ       = basePos.xz;
     ret.displacement = totalDisplacement;
     return ret;
 }
+
 /*
 Shader Resources:
     Texture _OceanDisplacementTextures (as SRV)
