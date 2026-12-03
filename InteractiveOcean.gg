@@ -1,0 +1,1837 @@
+{
+    "$schema": "gigischema.json",
+    "version": "1.01",
+    "variables": [
+        {
+            "name": "_N",
+            "type": "Int",
+            "Const": true,
+            "dflt": "512"
+        },
+        {
+            "name": "_LayerScales1",
+            "type": "Int",
+            "dflt": "1",
+            "visibility": "User"
+        },
+        {
+            "name": "_LayerScales2",
+            "type": "Int",
+            "dflt": "1",
+            "visibility": "User"
+        },
+        {
+            "name": "_LayerScales3",
+            "type": "Int",
+            "dflt": "1",
+            "visibility": "User"
+        },
+        {
+            "name": "_LayerScales4",
+            "type": "Int",
+            "dflt": "1",
+            "visibility": "User"
+        },
+        {
+            "name": "_SeedModifier",
+            "type": "Int",
+            "dflt": "1",
+            "visibility": "User"
+        },
+        {
+            "name": "_LowCutoff",
+            "type": "Float",
+            "dflt": "0",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "20000"
+            }
+        },
+        {
+            "name": "_HighCutoff",
+            "type": "Float",
+            "dflt": "2000.0",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "2000000"
+            }
+        },
+        {
+            "name": "_Gravity",
+            "type": "Float",
+            "dflt": "9.81",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "100"
+            }
+        },
+        {
+            "name": "_Depth",
+            "type": "Float",
+            "dflt": "20.0",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "1",
+                "max": "100"
+            }
+        },
+        {
+            "name": "Scale1",
+            "comment": "Scale JONSWAP output, changes amplitude of waves",
+            "type": "Float",
+            "dflt": "1",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "5"
+            },
+            "UIGroup": "SpectrumParams1"
+        },
+        {
+            "name": "Scale2",
+            "comment": "Scale JONSWAP output, changes amplitude of waves",
+            "type": "Float",
+            "dflt": "1",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "5"
+            },
+            "UIGroup": "SpectrumParams2"
+        },
+        {
+            "name": "Scale3",
+            "comment": "Scale JONSWAP output, changes amplitude of waves",
+            "type": "Float",
+            "dflt": "1",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "5"
+            },
+            "UIGroup": "SpectrumParams3"
+        },
+        {
+            "name": "Scale4",
+            "comment": "Scale JONSWAP output, changes amplitude of waves",
+            "type": "Float",
+            "dflt": "1",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "5"
+            },
+            "UIGroup": "SpectrumParams4"
+        },
+        {
+            "name": "Angle1",
+            "comment": "Wave propagation angle (0 for head-on waves)",
+            "type": "Float",
+            "dflt": "1",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Angle",
+                "min": "0",
+                "max": "2"
+            },
+            "UIGroup": "SpectrumParams1"
+        },
+        {
+            "name": "Angle2",
+            "comment": "Wave propagation angle in radians (0 for head-on waves)",
+            "type": "Float",
+            "dflt": "1",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Angle",
+                "min": "0",
+                "max": "2"
+            },
+            "UIGroup": "SpectrumParams2"
+        },
+        {
+            "name": "Angle3",
+            "comment": "Wave propagation angle in radians (0 for head-on waves)",
+            "type": "Float",
+            "dflt": "1",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Angle",
+                "min": "0",
+                "max": "2"
+            },
+            "UIGroup": "SpectrumParams3"
+        },
+        {
+            "name": "Angle4",
+            "comment": "Wave propagation angle in radians (0 for head-on waves)",
+            "type": "Float",
+            "dflt": "1",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Angle",
+                "min": "0",
+                "max": "2"
+            },
+            "UIGroup": "SpectrumParams4"
+        },
+        {
+            "name": "SpreadBlend1",
+            "comment": "Blending factor for directional spreading (0 to 1 range)",
+            "type": "Float",
+            "dflt": "0.5",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "1"
+            },
+            "UIGroup": "SpectrumParams1"
+        },
+        {
+            "name": "SpreadBlend2",
+            "comment": "Blending factor for directional spreading (0 to 1 range)",
+            "type": "Float",
+            "dflt": "0.5",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "1"
+            },
+            "UIGroup": "SpectrumParams2"
+        },
+        {
+            "name": "SpreadBlend3",
+            "comment": "Blending factor for directional spreading (0 to 1 range)",
+            "type": "Float",
+            "dflt": "0.5",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "1"
+            },
+            "UIGroup": "SpectrumParams3"
+        },
+        {
+            "name": "SpreadBlend4",
+            "comment": "Blending factor for directional spreading (0 to 1 range)",
+            "type": "Float",
+            "dflt": "0.5",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "1"
+            },
+            "UIGroup": "SpectrumParams4"
+        },
+        {
+            "name": "Swell1",
+            "comment": "Swell contribution (0 to 1 range, 0 = pure wind sea, 1 = pure swell)",
+            "type": "Float",
+            "dflt": "0.5",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "1"
+            },
+            "UIGroup": "SpectrumParams1"
+        },
+        {
+            "name": "Swell2",
+            "comment": "Swell contribution (0 to 1 range, 0 = pure wind sea, 1 = pure swell)",
+            "type": "Float",
+            "dflt": "0.5",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "1"
+            },
+            "UIGroup": "SpectrumParams2"
+        },
+        {
+            "name": "Swell3",
+            "comment": "Swell contribution (0 to 1 range, 0 = pure wind sea, 1 = pure swell)",
+            "type": "Float",
+            "dflt": "0.5",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "1"
+            },
+            "UIGroup": "SpectrumParams3"
+        },
+        {
+            "name": "Swell4",
+            "comment": "Swell contribution (0 to 1 range, 0 = pure wind sea, 1 = pure swell)",
+            "type": "Float",
+            "dflt": "0.5",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "1"
+            },
+            "UIGroup": "SpectrumParams4"
+        },
+        {
+            "name": "Alpha1",
+            "comment": "Alpha value for JONSWAP (calculated for typical Hs and Tp, computed during init)",
+            "type": "Float",
+            "dflt": "0.08",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0.001",
+                "max": "0.2"
+            },
+            "UIGroup": "SpectrumParams1"
+        },
+        {
+            "name": "Alpha2",
+            "comment": "Alpha value for JONSWAP (calculated for typical Hs and Tp)",
+            "type": "Float",
+            "dflt": "0.08",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0.001",
+                "max": "0.2"
+            },
+            "UIGroup": "SpectrumParams2"
+        },
+        {
+            "name": "Alpha3",
+            "comment": "Alpha value for JONSWAP (calculated for typical Hs and Tp)",
+            "type": "Float",
+            "dflt": "0.08",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0.001",
+                "max": "0.2"
+            },
+            "UIGroup": "SpectrumParams3"
+        },
+        {
+            "name": "Alpha4",
+            "comment": "Alpha value for JONSWAP (calculated for typical Hs and Tp)",
+            "type": "Float",
+            "dflt": "0.08",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0.001",
+                "max": "0.2"
+            },
+            "UIGroup": "SpectrumParams4"
+        },
+        {
+            "name": "PeakOmega1",
+            "comment": "Angular frequency at peak energy",
+            "type": "Float",
+            "dflt": "1.679",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "2"
+            },
+            "UIGroup": "SpectrumParams1"
+        },
+        {
+            "name": "PeakOmega2",
+            "comment": "Angular frequency at peak energy",
+            "type": "Float",
+            "dflt": "1.679",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "2"
+            },
+            "UIGroup": "SpectrumParams2"
+        },
+        {
+            "name": "PeakOmega3",
+            "comment": "Angular frequency at peak energy",
+            "type": "Float",
+            "dflt": "1.679",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "2"
+            },
+            "UIGroup": "SpectrumParams3"
+        },
+        {
+            "name": "PeakOmega4",
+            "comment": "Angular frequency at peak energy",
+            "type": "Float",
+            "dflt": "1.679",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "2"
+            },
+            "UIGroup": "SpectrumParams4"
+        },
+        {
+            "name": "Gamma1",
+            "comment": "Peak enhancement factor for JONSWAP spectrum",
+            "type": "Float",
+            "dflt": "3.3",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "5"
+            },
+            "UIGroup": "SpectrumParams1"
+        },
+        {
+            "name": "Gamma2",
+            "comment": "Peak enhancement factor for JONSWAP spectrum",
+            "type": "Float",
+            "dflt": "3.3",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "5"
+            },
+            "UIGroup": "SpectrumParams2"
+        },
+        {
+            "name": "Gamma3",
+            "comment": "Peak enhancement factor for JONSWAP spectrum",
+            "type": "Float",
+            "dflt": "3.3",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "5"
+            },
+            "UIGroup": "SpectrumParams3"
+        },
+        {
+            "name": "Gamma4",
+            "comment": "Peak enhancement factor for JONSWAP spectrum",
+            "type": "Float",
+            "dflt": "3.3",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "5"
+            },
+            "UIGroup": "SpectrumParams4"
+        },
+        {
+            "name": "FadeSmallWaves1",
+            "comment": "Short wave fade factor (0 to 1)",
+            "type": "Float",
+            "dflt": "0.5",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "10"
+            },
+            "UIGroup": "SpectrumParams1"
+        },
+        {
+            "name": "FadeSmallWaves2",
+            "comment": "Short wave fade factor (0 to 1)",
+            "type": "Float",
+            "dflt": "0.5",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "10"
+            },
+            "UIGroup": "SpectrumParams2"
+        },
+        {
+            "name": "FadeSmallWaves3",
+            "comment": "Shortwave fade factor (0 to 1)",
+            "type": "Float",
+            "dflt": "0.5",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "10"
+            },
+            "UIGroup": "SpectrumParams3"
+        },
+        {
+            "name": "FadeSmallWaves4",
+            "comment": "Shortwave fade factor (0 to 1)",
+            "type": "Float",
+            "dflt": "0.5",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "10"
+            },
+            "UIGroup": "SpectrumParams4"
+        },
+        {
+            "name": "Resolution1",
+            "comment": "Layer texture resolution",
+            "type": "Int",
+            "Const": true,
+            "dflt": "512",
+            "visibility": "User",
+            "UIGroup": "LayerParameters1"
+        },
+        {
+            "name": "Resolution2",
+            "comment": "Layer texture resolution",
+            "type": "Int",
+            "Const": true,
+            "dflt": "512",
+            "visibility": "User",
+            "UIGroup": "LayerParameters2"
+        },
+        {
+            "name": "Resolution3",
+            "comment": "Layer texture resolution",
+            "type": "Int",
+            "Const": true,
+            "dflt": "512",
+            "visibility": "User",
+            "UIGroup": "LayerParameters3"
+        },
+        {
+            "name": "Resolution4",
+            "comment": "Layer texture resolution",
+            "type": "Int",
+            "Const": true,
+            "dflt": "512",
+            "visibility": "User",
+            "UIGroup": "LayerParameters4"
+        },
+        {
+            "name": "Tiles1",
+            "comment": "How many times the layer should tile",
+            "type": "Int",
+            "dflt": "1",
+            "visibility": "User",
+            "onUserChange": {
+                "name": "ReinitializeOcean"
+            },
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "1",
+                "max": "32"
+            },
+            "UIGroup": "LayerParameters1"
+        },
+        {
+            "name": "Tiles2",
+            "comment": "How many times the layer should tile",
+            "type": "Int",
+            "dflt": "1",
+            "visibility": "User",
+            "onUserChange": {
+                "name": "ReinitializeOcean"
+            },
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "1",
+                "max": "32"
+            },
+            "UIGroup": "LayerParameters2"
+        },
+        {
+            "name": "Tiles3",
+            "comment": "How many times the layer should tile",
+            "type": "Int",
+            "dflt": "1",
+            "visibility": "User",
+            "onUserChange": {
+                "name": "ReinitializeOcean"
+            },
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "1",
+                "max": "32"
+            },
+            "UIGroup": "LayerParameters3"
+        },
+        {
+            "name": "Tiles4",
+            "comment": "How many times the layer should tile",
+            "type": "Int",
+            "dflt": "1",
+            "visibility": "User",
+            "onUserChange": {
+                "name": "ReinitializeOcean"
+            },
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "1",
+                "max": "32"
+            },
+            "UIGroup": "LayerParameters4"
+        },
+        {
+            "name": "Fetch1",
+            "comment": "Distance in m over which the wind has affected the ocean surface (very intuitive, i know). Makes waves bigger, more oceany",
+            "type": "Float",
+            "dflt": "1000",
+            "visibility": "User",
+            "onUserChange": {
+                "name": "ReinitializeOcean"
+            },
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0.1",
+                "max": "200000"
+            },
+            "UIGroup": "LayerParameters1"
+        },
+        {
+            "name": "Fetch2",
+            "comment": "Distance in m over which the wind has affected the ocean surface (very intuitive, i know). Makes waves bigger, more oceany",
+            "type": "Float",
+            "dflt": "1000",
+            "visibility": "User",
+            "onUserChange": {
+                "name": "ReinitializeOcean"
+            },
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0.1",
+                "max": "200000"
+            },
+            "UIGroup": "LayerParameters2"
+        },
+        {
+            "name": "Fetch3",
+            "comment": "Distance in m over which the wind has affected the ocean surface (very intuitive, i know). Makes waves bigger, more oceany",
+            "type": "Float",
+            "dflt": "1000",
+            "visibility": "User",
+            "onUserChange": {
+                "name": "ReinitializeOcean"
+            },
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0.1",
+                "max": "200000"
+            },
+            "UIGroup": "LayerParameters3"
+        },
+        {
+            "name": "Fetch4",
+            "comment": "Distance in m over which the wind has affected the ocean surface (very intuitive, i know). Makes waves bigger, more oceany",
+            "type": "Float",
+            "dflt": "1000",
+            "visibility": "User",
+            "onUserChange": {
+                "name": "ReinitializeOcean"
+            },
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0.1",
+                "max": "200000"
+            },
+            "UIGroup": "LayerParameters4"
+        },
+        {
+            "name": "WindSpeed1",
+            "comment": "Higher wind speed means faster waves. m/s",
+            "type": "Float",
+            "dflt": "1000",
+            "visibility": "User",
+            "onUserChange": {
+                "name": "ReinitializeOcean"
+            },
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0.1",
+                "max": "40"
+            },
+            "UIGroup": "LayerParameters1"
+        },
+        {
+            "name": "WindSpeed2",
+            "comment": "Higher wind speed means faster waves. m/s",
+            "type": "Float",
+            "dflt": "1000",
+            "visibility": "User",
+            "onUserChange": {
+                "name": "ReinitializeOcean"
+            },
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0.1",
+                "max": "40"
+            },
+            "UIGroup": "LayerParameters2"
+        },
+        {
+            "name": "WindSpeed3",
+            "comment": "Higher wind speed means faster waves. m/s",
+            "type": "Float",
+            "dflt": "1000",
+            "visibility": "User",
+            "onUserChange": {
+                "name": "ReinitializeOcean"
+            },
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0.1",
+                "max": "40"
+            },
+            "UIGroup": "LayerParameters3"
+        },
+        {
+            "name": "WindSpeed4",
+            "comment": "Higher wind speed means faster waves. m/s",
+            "type": "Float",
+            "dflt": "1000",
+            "visibility": "User",
+            "onUserChange": {
+                "name": "ReinitializeOcean"
+            },
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0.1",
+                "max": "40"
+            },
+            "UIGroup": "LayerParameters4"
+        },
+        {
+            "name": "ReinitializeOcean",
+            "comment": "Used to call init shaders after e.g a variable change",
+            "type": "Bool",
+            "Static": true,
+            "dflt": "False",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Button"
+            }
+        },
+        {
+            "name": "SpectrumDebugMultiplier",
+            "type": "Float",
+            "Static": true,
+            "dflt": "1",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "-1",
+                "max": "100"
+            },
+            "UIGroup": "Debug"
+        },
+        {
+            "name": "MouseState",
+            "type": "Float4",
+            "dflt": "0.0f, 0.0f, 0.0f, 0.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "MouseStateLastFrame",
+            "type": "Float4",
+            "dflt": "0.0f, 0.0f, 0.0f, 0.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "iResolution",
+            "type": "Float3",
+            "dflt": "0.0f, 0.0f, 0.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "iTime",
+            "type": "Float",
+            "dflt": "0.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "iTimeDelta",
+            "type": "Float",
+            "dflt": "0.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "iFrameRate",
+            "type": "Float",
+            "dflt": "0.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "iFrame",
+            "type": "Int",
+            "dflt": "0",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "iMouse",
+            "type": "Float4",
+            "dflt": "0.0f, 0.0f, 0.0f, 0.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "ViewMtx",
+            "type": "Float4x4",
+            "dflt": "1.0f, 0.0f, 0.0f, 0.0f,   0.0f, 1.0f, 0.0f, 0.0f,   0.0f, 0.0f, 1.0f, 0.0f,   0.0f, 0.0f, 0.0f, 1.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "InvViewMtx",
+            "type": "Float4x4",
+            "dflt": "1.0f, 0.0f, 0.0f, 0.0f,   0.0f, 1.0f, 0.0f, 0.0f,   0.0f, 0.0f, 1.0f, 0.0f,   0.0f, 0.0f, 0.0f, 1.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "ProjMtx",
+            "type": "Float4x4",
+            "dflt": "1.0f, 0.0f, 0.0f, 0.0f,   0.0f, 1.0f, 0.0f, 0.0f,   0.0f, 0.0f, 1.0f, 0.0f,   0.0f, 0.0f, 0.0f, 1.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "InvProjMtx",
+            "type": "Float4x4",
+            "dflt": "1.0f, 0.0f, 0.0f, 0.0f,   0.0f, 1.0f, 0.0f, 0.0f,   0.0f, 0.0f, 1.0f, 0.0f,   0.0f, 0.0f, 0.0f, 1.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "JitteredProjMtx",
+            "type": "Float4x4",
+            "dflt": "1.0f, 0.0f, 0.0f, 0.0f,   0.0f, 1.0f, 0.0f, 0.0f,   0.0f, 0.0f, 1.0f, 0.0f,   0.0f, 0.0f, 0.0f, 1.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "InvJitteredProjMtx",
+            "type": "Float4x4",
+            "dflt": "1.0f, 0.0f, 0.0f, 0.0f,   0.0f, 1.0f, 0.0f, 0.0f,   0.0f, 0.0f, 1.0f, 0.0f,   0.0f, 0.0f, 0.0f, 1.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "ViewProjMtx",
+            "type": "Float4x4",
+            "dflt": "1.0f, 0.0f, 0.0f, 0.0f,   0.0f, 1.0f, 0.0f, 0.0f,   0.0f, 0.0f, 1.0f, 0.0f,   0.0f, 0.0f, 0.0f, 1.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "InvViewProjMtx",
+            "type": "Float4x4",
+            "dflt": "1.0f, 0.0f, 0.0f, 0.0f,   0.0f, 1.0f, 0.0f, 0.0f,   0.0f, 0.0f, 1.0f, 0.0f,   0.0f, 0.0f, 0.0f, 1.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "JitteredViewProjMtx",
+            "type": "Float4x4",
+            "dflt": "1.0f, 0.0f, 0.0f, 0.0f,   0.0f, 1.0f, 0.0f, 0.0f,   0.0f, 0.0f, 1.0f, 0.0f,   0.0f, 0.0f, 0.0f, 1.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "InvJitteredViewProjMtx",
+            "type": "Float4x4",
+            "dflt": "1.0f, 0.0f, 0.0f, 0.0f,   0.0f, 1.0f, 0.0f, 0.0f,   0.0f, 0.0f, 1.0f, 0.0f,   0.0f, 0.0f, 0.0f, 1.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "CameraPos",
+            "type": "Float3",
+            "dflt": "0.0f, 0.0f, 0.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "CameraUp",
+            "type": "Float3",
+            "dflt": "0.0f, 1.0f, 0.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "CameraLeft",
+            "type": "Float3",
+            "dflt": "-1.0f, 0.0f, 0.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "CameraForward",
+            "type": "Float3",
+            "dflt": "0.0f, 0.0f, 1.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "CameraFOV",
+            "type": "Float",
+            "dflt": "0.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "CameraAltitudeAzimuth",
+            "type": "Float2",
+            "dflt": "0.0f, 0.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "CameraChanged",
+            "type": "Bool",
+            "dflt": "false",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "CameraJitter",
+            "type": "Float2",
+            "dflt": "0.5f, 0.5f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "CameraJitterRaw",
+            "type": "Float2",
+            "dflt": "0.5f, 0.5f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "CameraNearPlane",
+            "type": "Float",
+            "dflt": "0.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "CameraFarPlane",
+            "type": "Float",
+            "dflt": "0.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "ShadingRateImageTileSize",
+            "type": "Uint",
+            "dflt": "16",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "WindowSize",
+            "type": "Float2",
+            "dflt": "1.0f, 1.0f",
+            "visibility": "Host",
+            "transient": true
+        },
+        {
+            "name": "Skybox",
+            "type": "Uint",
+            "dflt": "0",
+            "visibility": "User",
+            "UISettings": {
+                "min": "0",
+                "max": "2"
+            }
+        },
+        {
+            "name": "_SunPosition",
+            "type": "Float3",
+            "dflt": "1,1,1",
+            "visibility": "User"
+        },
+        {
+            "name": "_OceanScale",
+            "type": "Float",
+            "dflt": "0.05f",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0.0001",
+                "max": "10"
+            }
+        }
+    ],
+    "shaders": [
+        {
+            "name": "CSInitializeJONSWAP",
+            "fileName": "InitializeJonswap.hlsl",
+            "entryPoint": "CSInitializeJONSWAP",
+            "resources": [
+                {
+                    "name": "_InitialSpectrumTextures",
+                    "access": "UAV",
+                    "type": "Texture",
+                    "texture": {
+                        "dimension": "Texture3D"
+                    }
+                },
+                {
+                    "name": "_Spectra",
+                    "access": "UAV",
+                    "type": "Buffer",
+                    "buffer": {
+                        "type": "Int",
+                        "typeStruct": {
+                            "name": "Spectrum"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "CSPackConjugates",
+            "fileName": "InitializeJonswap.hlsl",
+            "entryPoint": "CSPackConjugates",
+            "resources": [
+                {
+                    "name": "_InitialSpectrumTextures",
+                    "access": "UAV",
+                    "type": "Texture",
+                    "texture": {
+                        "dimension": "Texture3D"
+                    }
+                },
+                {
+                    "name": "_Spectra",
+                    "access": "UAV",
+                    "type": "Buffer",
+                    "buffer": {
+                        "type": "Int",
+                        "typeStruct": {
+                            "name": "Spectrum"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "CSInitializeSpectra",
+            "fileName": "CSInitializeSpectra.hlsl",
+            "NumThreads": [
+                1,
+                1,
+                1
+            ],
+            "resources": [
+                {
+                    "name": "_Spectra",
+                    "access": "UAV",
+                    "type": "Buffer",
+                    "buffer": {
+                        "typeStruct": {
+                            "name": "Spectrum"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "CSProgressJONSWAP",
+            "fileName": "OceanSimulation.hlsl",
+            "entryPoint": "CSProgressJONSWAP",
+            "resources": [
+                {
+                    "name": "_InitialSpectrumTextures",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "dimension": "Texture3D"
+                    }
+                },
+                {
+                    "name": "_SpectrumTextures",
+                    "access": "UAV",
+                    "type": "Texture",
+                    "texture": {
+                        "dimension": "Texture3D"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "CSHorizontalFFT",
+            "fileName": "FFT.hlsl",
+            "entryPoint": "CSHorizontalFFT",
+            "NumThreads": [
+                512,
+                1,
+                1
+            ],
+            "resources": [
+                {
+                    "name": "_SpectrumTextures",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "dimension": "Texture3D"
+                    }
+                },
+                {
+                    "name": "_FourierTextures",
+                    "access": "UAV",
+                    "type": "Texture",
+                    "texture": {
+                        "dimension": "Texture3D"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "CSVerticalFFT",
+            "fileName": "FFT.hlsl",
+            "entryPoint": "CSVerticalFFT",
+            "NumThreads": [
+                512,
+                1,
+                1
+            ],
+            "resources": [
+                {
+                    "name": "_SpectrumTextures",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "dimension": "Texture3D"
+                    }
+                },
+                {
+                    "name": "_FourierTextures",
+                    "access": "UAV",
+                    "type": "Texture",
+                    "texture": {
+                        "dimension": "Texture3D"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "CSAssembleMaps",
+            "fileName": "AssembleMaps.hlsl",
+            "entryPoint": "CSAssembleMaps",
+            "resources": [
+                {
+                    "name": "_FourierTextures",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "dimension": "Texture3D"
+                    }
+                },
+                {
+                    "name": "_OceanDisplacementTextures",
+                    "access": "UAV",
+                    "type": "Texture",
+                    "texture": {
+                        "dimension": "Texture3D"
+                    }
+                },
+                {
+                    "name": "_OceanSlopeTextures",
+                    "access": "UAV",
+                    "type": "Texture",
+                    "texture": {
+                        "dimension": "Texture3D"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "CSGenerateVertices",
+            "fileName": "GenerateVertices.hlsl",
+            "entryPoint": "CSGenerateVertices",
+            "resources": [
+                {
+                    "name": "_VertexBuffer",
+                    "access": "UAV",
+                    "type": "Buffer",
+                    "buffer": {
+                        "type": "Float3"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "VSOcean",
+            "fileName": "DrawOceanVS.hlsl",
+            "type": "Vertex",
+            "entryPoint": "VSmain",
+            "resources": [
+                {
+                    "name": "_OceanDisplacementTextures",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "dimension": "Texture3D"
+                    }
+                }
+            ],
+            "samplers": [
+                {
+                    "name": "LinearWrap"
+                }
+            ]
+        },
+        {
+            "name": "PSOcean",
+            "fileName": "DrawOceanPS.hlsl",
+            "type": "Pixel",
+            "entryPoint": "PSOcean",
+            "resources": [
+                {
+                    "name": "_OceanSlopeTextures",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "dimension": "Texture3D"
+                    }
+                }
+            ],
+            "samplers": [
+                {
+                    "name": "LinearWrap"
+                }
+            ]
+        },
+        {
+            "name": "CSSkybox",
+            "fileName": "DrawSkybox.hlsl",
+            "entryPoint": "CSSkybox",
+            "resources": [
+                {
+                    "name": "_Depth",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "viewType": "Float"
+                    }
+                },
+                {
+                    "name": "_RenderTarget",
+                    "access": "UAV",
+                    "type": "Texture"
+                }
+            ],
+            "samplers": [
+                {
+                    "name": "LinearWrap"
+                }
+            ]
+        }
+    ],
+    "structs": [
+        {
+            "name": "Spectrum",
+            "fields": [
+                {
+                    "name": "scale",
+                    "type": "Float",
+                    "dflt": "1"
+                },
+                {
+                    "name": "angle",
+                    "type": "Float",
+                    "comment": "Wave propagation angle (0 for head-on waves)"
+                },
+                {
+                    "name": "spreadBlend",
+                    "type": "Float",
+                    "comment": "Blending factor for directional spreading (0 to 1 range)"
+                },
+                {
+                    "name": "swell",
+                    "type": "Float",
+                    "comment": "Swell contribution (0 to 1 range, 0 = pure wind sea, 1 = pure swell)"
+                },
+                {
+                    "name": "alpha",
+                    "type": "Float",
+                    "comment": "Alpha value for JONSWAP (calculated for typical Hs and Tp)"
+                },
+                {
+                    "name": "peakOmega",
+                    "type": "Float",
+                    "comment": "Angular frequency at peak energy (Computed at init)"
+                },
+                {
+                    "name": "gamma",
+                    "type": "Float",
+                    "comment": "Peak enhancement factor for JONSWAP spectrum (makes waves more/less peaky. default 3.3)"
+                },
+                {
+                    "name": "fadeSmallWaves",
+                    "type": "Float",
+                    "comment": "Shortwave fade factor (0 to 1)"
+                }
+            ]
+        },
+        {
+            "name": "LayerParameters",
+            "fields": [
+                {
+                    "name": "resolution",
+                    "type": "Int",
+                    "dflt": "512"
+                },
+                {
+                    "name": "tiles",
+                    "type": "Int",
+                    "dflt": "1",
+                    "comment": "How many times the layer should tile"
+                },
+                {
+                    "name": "fetch",
+                    "type": "Float",
+                    "dflt": "20000",
+                    "comment": "Distance in m over which the wind has affected the ocean surface (very intuitive, i know). Makes waves bigger, more oceany"
+                },
+                {
+                    "name": "windSpeed",
+                    "type": "Float",
+                    "dflt": "15",
+                    "comment": "Higher wind speed means faster waves. m/s"
+                }
+            ]
+        }
+    ],
+    "fileCopies": [
+        {
+            "fileName": "s2h.hlsl",
+            "type": "Shader"
+        },
+        {
+            "fileName": "s2h_3d.hlsl",
+            "type": "Shader"
+        }
+    ],
+    "nodes": [
+        {
+            "actionComputeShader": {
+                "name": "InitializeJonswap",
+                "editorPos": [
+                    101.0,
+                    -174.0
+                ],
+                "linkProperties": [
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "_InitialSpectrumTextures",
+                        "dstNode": "_InitialSpectrumTextures",
+                        "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "_Spectra",
+                        "dstNode": "InitializeSpectra",
+                        "dstPin": "_Spectra"
+                    }
+                ],
+                "shader": {
+                    "name": "CSInitializeJONSWAP"
+                },
+                "dispatchSize": {
+                    "node": {
+                        "name": "_InitialSpectrumTextures"
+                    }
+                }
+            }
+        },
+        {
+            "resourceTexture": {
+                "name": "_InitialSpectrumTextures",
+                "editorPos": [
+                    -106.0,
+                    -174.0
+                ],
+                "transient": false,
+                "format": {
+                    "format": "RGBA32_Float"
+                },
+                "size": {
+                    "multiply": [
+                        512,
+                        512,
+                        4
+                    ]
+                },
+                "dimension": "Texture3D"
+            }
+        },
+        {
+            "resourceBuffer": {
+                "name": "Spectrum",
+                "editorPos": [
+                    -149.0,
+                    -110.0
+                ],
+                "transient": false,
+                "format": {
+                    "structureType": {
+                        "name": "Spectrum"
+                    }
+                },
+                "count": {
+                    "multiply": 4
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "InitializeSpectra",
+                "editorPos": [
+                    -43.0,
+                    -110.0
+                ],
+                "linkProperties": [
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "_Spectra",
+                        "dstNode": "Spectrum",
+                        "dstPin": "resource"
+                    }
+                ],
+                "shader": {
+                    "name": "CSInitializeSpectra"
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "PackConjugates",
+                "editorPos": [
+                    357.0,
+                    -174.0
+                ],
+                "linkProperties": [
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "_InitialSpectrumTextures",
+                        "dstNode": "InitializeJonswap",
+                        "dstPin": "_InitialSpectrumTextures"
+                    },
+                    {
+                        "srcPin": "_Spectra",
+                        "dstNode": "InitializeJonswap",
+                        "dstPin": "_Spectra"
+                    }
+                ],
+                "shader": {
+                    "name": "CSPackConjugates"
+                },
+                "dispatchSize": {
+                    "node": {
+                        "name": "_InitialSpectrumTextures"
+                    }
+                }
+            }
+        },
+        {
+            "resourceTexture": {
+                "name": "_SpectrumTextures",
+                "editorPos": [
+                    632.0,
+                    -78.0
+                ],
+                "format": {
+                    "format": "RGBA32_Float"
+                },
+                "size": {
+                    "multiply": [
+                        512,
+                        512,
+                        8
+                    ]
+                },
+                "dimension": "Texture3D"
+            }
+        },
+        {
+            "resourceTexture": {
+                "name": "_FourierTextures",
+                "editorPos": [
+                    948.0,
+                    -62.0
+                ],
+                "format": {
+                    "format": "RGBA32_Float"
+                },
+                "size": {
+                    "multiply": [
+                        512,
+                        512,
+                        8
+                    ]
+                },
+                "dimension": "Texture3D"
+            }
+        },
+        {
+            "resourceTexture": {
+                "name": "_OceanDisplacementTextures",
+                "editorPos": [
+                    1354.0,
+                    -78.0
+                ],
+                "format": {
+                    "format": "RGBA32_Float"
+                },
+                "size": {
+                    "multiply": [
+                        512,
+                        512,
+                        4
+                    ]
+                },
+                "dimension": "Texture3D"
+            }
+        },
+        {
+            "resourceTexture": {
+                "name": "_OceanSlopeTextures",
+                "editorPos": [
+                    1386.0,
+                    -30.0
+                ],
+                "format": {
+                    "format": "RGBA32_Float"
+                },
+                "size": {
+                    "multiply": [
+                        512,
+                        512,
+                        4
+                    ]
+                },
+                "dimension": "Texture3D"
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "ProgressJONSWAP",
+                "editorPos": [
+                    805.0,
+                    -174.0
+                ],
+                "linkProperties": [
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "_InitialSpectrumTextures",
+                        "dstNode": "PackConjugates",
+                        "dstPin": "_InitialSpectrumTextures"
+                    },
+                    {
+                        "srcPin": "_SpectrumTextures",
+                        "dstNode": "_SpectrumTextures",
+                        "dstPin": "resource"
+                    }
+                ],
+                "shader": {
+                    "name": "CSProgressJONSWAP"
+                },
+                "dispatchSize": {
+                    "node": {
+                        "name": "_InitialSpectrumTextures"
+                    }
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "HorizontalFFT",
+                "editorPos": [
+                    1141.0,
+                    -158.0
+                ],
+                "linkProperties": [
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "_SpectrumTextures",
+                        "dstNode": "ProgressJONSWAP",
+                        "dstPin": "_SpectrumTextures"
+                    },
+                    {
+                        "srcPin": "_FourierTextures",
+                        "dstNode": "_FourierTextures",
+                        "dstPin": "resource"
+                    }
+                ],
+                "shader": {
+                    "name": "CSHorizontalFFT"
+                },
+                "dispatchSize": {
+                    "multiply": [
+                        1,
+                        512,
+                        1
+                    ]
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "VerticalFFT",
+                "editorPos": [
+                    1344.0,
+                    -158.0
+                ],
+                "linkProperties": [
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "_SpectrumTextures",
+                        "dstNode": "HorizontalFFT",
+                        "dstPin": "_SpectrumTextures"
+                    },
+                    {
+                        "srcPin": "_FourierTextures",
+                        "dstNode": "HorizontalFFT",
+                        "dstPin": "_FourierTextures"
+                    }
+                ],
+                "shader": {
+                    "name": "CSVerticalFFT"
+                },
+                "dispatchSize": {
+                    "multiply": [
+                        1,
+                        512,
+                        1
+                    ]
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "AssembleMaps",
+                "editorPos": [
+                    1637.0,
+                    -142.0
+                ],
+                "linkProperties": [
+                    {},
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "_FourierTextures",
+                        "dstNode": "VerticalFFT",
+                        "dstPin": "_FourierTextures"
+                    },
+                    {
+                        "srcPin": "_OceanDisplacementTextures",
+                        "dstNode": "_OceanDisplacementTextures",
+                        "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "_OceanSlopeTextures",
+                        "dstNode": "_OceanSlopeTextures",
+                        "dstPin": "resource"
+                    }
+                ],
+                "shader": {
+                    "name": "CSAssembleMaps"
+                },
+                "dispatchSize": {
+                    "node": {
+                        "name": "_InitialSpectrumTextures"
+                    }
+                }
+            }
+        },
+        {
+            "actionDrawCall": {
+                "name": "Node",
+                "editorPos": [
+                    2002.0,
+                    -125.0
+                ],
+                "linkProperties": [
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "_OceanDisplacementTextures",
+                        "dstNode": "AssembleMaps",
+                        "dstPin": "_OceanDisplacementTextures"
+                    },
+                    {
+                        "srcPin": "_OceanSlopeTextures",
+                        "dstNode": "AssembleMaps",
+                        "dstPin": "_OceanSlopeTextures"
+                    }
+                ],
+                "vertexShader": {
+                    "name": "VSOcean"
+                },
+                "pixelShader": {
+                    "name": "PSOcean"
+                },
+                "countPerInstance": 25141254,
+                "depthTargetClear": true,
+                "depthTest": "Greater",
+                "frontIsCounterClockwise": false,
+                "shadingRateImage": {
+                    "node": "RenderTarget"
+                },
+                "vertexBuffer": {
+                    "node": "RenderTarget"
+                },
+                "indexBuffer": {
+                    "node": "RenderTarget"
+                },
+                "instanceBuffer": {
+                    "node": "RenderTarget"
+                },
+                "colorTargets": [
+                    {
+                        "node": "RenderTarget",
+                        "pin": "resource"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {}
+                ],
+                "depthTarget": {
+                    "node": "DepthTarget",
+                    "pin": "resource"
+                }
+            }
+        },
+        {
+            "resourceTexture": {
+                "name": "RenderTarget",
+                "editorPos": [
+                    1751.0,
+                    50.0
+                ],
+                "format": {
+                    "format": "RGBA32_Float"
+                },
+                "size": {
+                    "multiply": [
+                        1280,
+                        720,
+                        1
+                    ]
+                }
+            }
+        },
+        {
+            "resourceTexture": {
+                "name": "DepthTarget",
+                "editorPos": [
+                    1755.0,
+                    -14.0
+                ],
+                "format": {
+                    "format": "D32_Float"
+                },
+                "size": {
+                    "multiply": [
+                        1280,
+                        720,
+                        1
+                    ]
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "DrawSkybox",
+                "editorPos": [
+                    2335.0,
+                    -14.0
+                ],
+                "linkProperties": [
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "_Depth",
+                        "dstNode": "Node",
+                        "dstPin": "depthTarget"
+                    },
+                    {
+                        "srcPin": "_RenderTarget",
+                        "dstNode": "Node",
+                        "dstPin": "colorTarget0"
+                    }
+                ],
+                "shader": {
+                    "name": "CSSkybox"
+                },
+                "dispatchSize": {
+                    "multiply": [
+                        1280,
+                        720,
+                        1
+                    ]
+                }
+            }
+        }
+    ]
+}
