@@ -2,10 +2,6 @@
 /*$(ShaderResources)*/
 
 #define _N /*$(Variable:_N)*/
-#define _LayerScales1 /*$(Variable:_LayerScales1)*/
-#define _LayerScales2 /*$(Variable:_LayerScales2)*/
-#define _LayerScales3 /*$(Variable:_LayerScales3)*/
-#define _LayerScales4 /*$(Variable:_LayerScales4)*/
 #define _SeedModifier /*$(Variable:_SeedModifier)*/
 
 #define _LowCutoff /*$(Variable:_LowCutoff)*/
@@ -101,7 +97,7 @@ float JONSWAP(float omega, Struct_Spectrum spectrum)
     float peakOmegaOverOmega4 = spectrum.peakOmega / omega; 
     peakOmegaOverOmega4 *= peakOmegaOverOmega4 * peakOmegaOverOmega4 * peakOmegaOverOmega4;
     
-    return spectrum.scale * TMACorrection(omega) 
+    return TMACorrection(omega) 
             * spectrum.alpha * _Gravity * _Gravity * oneOverOmega5 
             * exp(-1.25f * peakOmegaOverOmega4) 
             * pow(abs(spectrum.gamma), r);
@@ -120,10 +116,17 @@ float LowPassFilter(float fWaveLength, Struct_Spectrum spectrum)
 
     float halfN = float(_N) / 2.0f; //half grid side
 
+    float layerSimulationSizes[4] = {
+        float(/*$(Variable:SimulationSizeInMeters1)*/),
+        float(/*$(Variable:SimulationSizeInMeters2)*/),
+        float(/*$(Variable:SimulationSizeInMeters3)*/),
+        float(/*$(Variable:SimulationSizeInMeters4)*/)
+    };
+
     for (int i = 0; i < 4; ++i){
         seed += i + uint(Hash(seed) * 10.f);
 
-        float fWaveDelta = 2.0f * PI / float(_LayerScales1); // change to array      // Frequency step size
+        float fWaveDelta = 2.0f * PI / float(layerSimulationSizes[i]); // change to array      // Frequency step size
         float2 fWave = (id.xy - halfN) * fWaveDelta;         // Wave vector in frequency domain
         float fWaveLength = length(fWave);                   // Wave magnitude
 

@@ -11,7 +11,8 @@ struct VSOutput // AKA PSInput
 {
     float4 position : SV_POSITION;
     float3 worldPos : TEXCOORD0;
-    float2 gridUV : TEXCOORD1;
+    float2 baseXZ   : TEXCOORD1;
+    float3 displacement : TEXCOORD2;
 };
 
 VSOutput VSmain(VSInput input)
@@ -19,7 +20,7 @@ VSOutput VSmain(VSInput input)
     VSOutput ret = (VSOutput)0;
 
     const uint quadCount = 2047u;
-    const float simSize = 100.0f; // 100x100m patch in simulation space
+    float simWSSize = /*$(Variable:_WorldPatchSizeSide)*/;
 
     uint quadID = input.vertexID / 6u;
     uint corner = input.vertexID % 6u;
@@ -37,32 +38,42 @@ VSOutput VSmain(VSInput input)
 
     // Centered [-50, 50] simulation-space base position
     float3 basePos = float3(
-        (gridUV.x - 0.5f) * simSize,
+        (gridUV.x - 0.5f) * simWSSize,
         0.0f,
-        (gridUV.y - 0.5f) * simSize
+        (gridUV.y - 0.5f) * simWSSize
     );
 
-    float tiles[4] = {
-        float(/*$(Variable:Tiles1)*/),
-        float(/*$(Variable:Tiles2)*/),
-        float(/*$(Variable:Tiles3)*/),
-        float(/*$(Variable:Tiles4)*/)
+    float layerSimulationSizes[4] = {
+        float(/*$(Variable:SimulationSizeInMeters1)*/),
+        float(/*$(Variable:SimulationSizeInMeters2)*/),
+        float(/*$(Variable:SimulationSizeInMeters3)*/),
+        float(/*$(Variable:SimulationSizeInMeters4)*/)
     };
 
+    bool useLayer[4] = {
+        /*$(Variable:_UseLayer1)*/,
+        /*$(Variable:_UseLayer2)*/,
+        /*$(Variable:_UseLayer3)*/,
+        /*$(Variable:_UseLayer4)*/
+    };
+    
     float3 totalDisplacement = float3(0.0f, 0.0f, 0.0f);
     [unroll]
     for (int i = 0; i < 4; ++i)
     {
-        float2 uv = gridUV * tiles[i];
-        totalDisplacement += _OceanDisplacementTextures.SampleLevel(LinearWrap, float3(uv, i), 0).xyz;
+        if (!useLayer[i])
+            continue;
+        float2 uv = basePos.xz / layerSimulationSizes[i];
+        float w = (float(i) + 0.5f) / 4.0f;
+        totalDisplacement += _OceanDisplacementTextures.SampleLevel(LinearWrap, float3(uv, w), 0).xyz;
     }
 
-    // Scale the 100x100m patch and its displacements uniformly into world space
-    float3 worldPos = (basePos + totalDisplacement) * /*$(Variable:_OceanScale)*/;
+    float3 worldPos = basePos + totalDisplacement;
 
     ret.position = mul(float4(worldPos, 1.0f), /*$(Variable:ViewProjMtx)*/);
     ret.worldPos = worldPos;
-    ret.gridUV = gridUV;
+    ret.baseXZ = basePos.xz;
+    ret.displacement = totalDisplacement;
     return ret;
 }
 /*

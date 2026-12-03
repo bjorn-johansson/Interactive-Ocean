@@ -3,34 +3,52 @@
     "version": "1.01",
     "variables": [
         {
+            "name": "_UseLayer1",
+            "comment": "enable/disable the layer. They are still computed under the hood.",
+            "type": "Bool",
+            "dflt": "True",
+            "visibility": "User",
+            "transient": true
+        },
+        {
+            "name": "_UseLayer2",
+            "comment": "enable/disable the layer. They are still computed under the hood.",
+            "type": "Bool",
+            "dflt": "True",
+            "visibility": "User",
+            "transient": true
+        },
+        {
+            "name": "_UseLayer3",
+            "comment": "enable/disable the layer. They are still computed under the hood.",
+            "type": "Bool",
+            "dflt": "True",
+            "visibility": "User",
+            "transient": true
+        },
+        {
+            "name": "_UseLayer4",
+            "comment": "enable/disable the layer. They are still computed under the hood.",
+            "type": "Bool",
+            "dflt": "True",
+            "visibility": "User",
+            "transient": true
+        },
+        {
+            "name": "_WorldPatchSizeSide",
+            "comment": "Size of the ocean geometry patch in worldspace. A value of 100 = 100x100 meters.",
+            "type": "Uint",
+            "dflt": "100",
+            "visibility": "User",
+            "onUserChange": {
+                "name": "ReinitializeOcean"
+            }
+        },
+        {
             "name": "_N",
             "type": "Int",
             "Const": true,
             "dflt": "512"
-        },
-        {
-            "name": "_LayerScales1",
-            "type": "Int",
-            "dflt": "1",
-            "visibility": "User"
-        },
-        {
-            "name": "_LayerScales2",
-            "type": "Int",
-            "dflt": "1",
-            "visibility": "User"
-        },
-        {
-            "name": "_LayerScales3",
-            "type": "Int",
-            "dflt": "1",
-            "visibility": "User"
-        },
-        {
-            "name": "_LayerScales4",
-            "type": "Int",
-            "dflt": "1",
-            "visibility": "User"
         },
         {
             "name": "_SeedModifier",
@@ -73,6 +91,7 @@
         },
         {
             "name": "_Depth",
+            "comment": "depth of the ocean",
             "type": "Float",
             "dflt": "20.0",
             "visibility": "User",
@@ -81,58 +100,6 @@
                 "min": "1",
                 "max": "100"
             }
-        },
-        {
-            "name": "Scale1",
-            "comment": "Scale JONSWAP output, changes amplitude of waves",
-            "type": "Float",
-            "dflt": "1",
-            "visibility": "User",
-            "UISettings": {
-                "UIHint": "Slider",
-                "min": "0",
-                "max": "5"
-            },
-            "UIGroup": "SpectrumParams1"
-        },
-        {
-            "name": "Scale2",
-            "comment": "Scale JONSWAP output, changes amplitude of waves",
-            "type": "Float",
-            "dflt": "1",
-            "visibility": "User",
-            "UISettings": {
-                "UIHint": "Slider",
-                "min": "0",
-                "max": "5"
-            },
-            "UIGroup": "SpectrumParams2"
-        },
-        {
-            "name": "Scale3",
-            "comment": "Scale JONSWAP output, changes amplitude of waves",
-            "type": "Float",
-            "dflt": "1",
-            "visibility": "User",
-            "UISettings": {
-                "UIHint": "Slider",
-                "min": "0",
-                "max": "5"
-            },
-            "UIGroup": "SpectrumParams3"
-        },
-        {
-            "name": "Scale4",
-            "comment": "Scale JONSWAP output, changes amplitude of waves",
-            "type": "Float",
-            "dflt": "1",
-            "visibility": "User",
-            "UISettings": {
-                "UIHint": "Slider",
-                "min": "0",
-                "max": "5"
-            },
-            "UIGroup": "SpectrumParams4"
         },
         {
             "name": "Angle1",
@@ -394,7 +361,7 @@
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
-                "min": "0",
+                "min": "0.001",
                 "max": "5"
             },
             "UIGroup": "SpectrumParams1"
@@ -407,7 +374,7 @@
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
-                "min": "0",
+                "min": "0.001",
                 "max": "5"
             },
             "UIGroup": "SpectrumParams2"
@@ -420,7 +387,7 @@
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
-                "min": "0",
+                "min": "0.001",
                 "max": "5"
             },
             "UIGroup": "SpectrumParams3"
@@ -433,7 +400,7 @@
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
-                "min": "0",
+                "min": "0.001",
                 "max": "5"
             },
             "UIGroup": "SpectrumParams4"
@@ -524,70 +491,6 @@
             "Const": true,
             "dflt": "512",
             "visibility": "User",
-            "UIGroup": "LayerParameters4"
-        },
-        {
-            "name": "Tiles1",
-            "comment": "How many times the layer should tile",
-            "type": "Int",
-            "dflt": "1",
-            "visibility": "User",
-            "onUserChange": {
-                "name": "ReinitializeOcean"
-            },
-            "UISettings": {
-                "UIHint": "Slider",
-                "min": "1",
-                "max": "32"
-            },
-            "UIGroup": "LayerParameters1"
-        },
-        {
-            "name": "Tiles2",
-            "comment": "How many times the layer should tile",
-            "type": "Int",
-            "dflt": "1",
-            "visibility": "User",
-            "onUserChange": {
-                "name": "ReinitializeOcean"
-            },
-            "UISettings": {
-                "UIHint": "Slider",
-                "min": "1",
-                "max": "32"
-            },
-            "UIGroup": "LayerParameters2"
-        },
-        {
-            "name": "Tiles3",
-            "comment": "How many times the layer should tile",
-            "type": "Int",
-            "dflt": "1",
-            "visibility": "User",
-            "onUserChange": {
-                "name": "ReinitializeOcean"
-            },
-            "UISettings": {
-                "UIHint": "Slider",
-                "min": "1",
-                "max": "32"
-            },
-            "UIGroup": "LayerParameters3"
-        },
-        {
-            "name": "Tiles4",
-            "comment": "How many times the layer should tile",
-            "type": "Int",
-            "dflt": "1",
-            "visibility": "User",
-            "onUserChange": {
-                "name": "ReinitializeOcean"
-            },
-            "UISettings": {
-                "UIHint": "Slider",
-                "min": "1",
-                "max": "32"
-            },
             "UIGroup": "LayerParameters4"
         },
         {
@@ -976,15 +879,247 @@
             "visibility": "User"
         },
         {
-            "name": "_OceanScale",
+            "name": "SimulationSizeInMeters1",
+            "comment": "Side of the simulation size. Should not be bigger than the WS size of the geometry it's applied to as its a waste of detail. Tiling is derived from this.",
+            "type": "Uint",
+            "dflt": "50",
+            "visibility": "User",
+            "onUserChange": {
+                "name": "ReinitializeOcean"
+            },
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "1",
+                "max": "300"
+            },
+            "UIGroup": "LayerParameters1"
+        },
+        {
+            "name": "SimulationSizeInMeters2",
+            "comment": "Side of the simulation size. Should not be bigger than the WS size of the geometry it's applied to as its a waste of detail. Tiling is derived from this.",
+            "type": "Uint",
+            "dflt": "50",
+            "visibility": "User",
+            "onUserChange": {
+                "name": "ReinitializeOcean"
+            },
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "1",
+                "max": "300"
+            },
+            "UIGroup": "LayerParameters2"
+        },
+        {
+            "name": "SimulationSizeInMeters3",
+            "comment": "Side of the simulation size. Should not be bigger than the WS size of the geometry it's applied to as its a waste of detail. Tiling is derived from this.",
+            "type": "Uint",
+            "dflt": "50",
+            "visibility": "User",
+            "onUserChange": {
+                "name": "ReinitializeOcean"
+            },
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "1",
+                "max": "300"
+            },
+            "UIGroup": "LayerParameters3"
+        },
+        {
+            "name": "SimulationSizeInMeters4",
+            "comment": "Side of the simulation size. Should not be bigger than the WS size of the geometry it's applied to as its a waste of detail. Tiling is derived from this.",
+            "type": "Uint",
+            "dflt": "50",
+            "visibility": "User",
+            "onUserChange": {
+                "name": "ReinitializeOcean"
+            },
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "1",
+                "max": "300"
+            },
+            "UIGroup": "LayerParameters4"
+        },
+        {
+            "name": "_WaterRoughness",
             "type": "Float",
-            "dflt": "0.05f",
+            "dflt": "0.03",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
-                "min": "0.0001",
+                "min": "0",
+                "max": "1"
+            },
+            "UIGroup": "WaterMaterial"
+        },
+        {
+            "name": "_WaterF0",
+            "comment": "Water normal-incidence reflectance (0.02 means IOR = 1.333)",
+            "type": "Float",
+            "dflt": "0.02",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0.01",
+                "max": "0.04"
+            },
+            "UIGroup": "WaterMaterial"
+        },
+        {
+            "name": "_SunIntensity",
+            "comment": "HDR radiance multiplier",
+            "type": "Float",
+            "dflt": "12",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "25"
+            },
+            "UIGroup": "WaterMaterial"
+        },
+        {
+            "name": "_SunAngularRadius",
+            "type": "Float",
+            "dflt": "0.00465",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "0.01"
+            },
+            "UIGroup": "WaterMaterial"
+        },
+        {
+            "name": "_DeepWaterColor",
+            "type": "Float3",
+            "dflt": ".006, 0.035, 0.065",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Color"
+            },
+            "UIGroup": "WaterMaterial"
+        },
+        {
+            "name": "_ScatterColor",
+            "type": "Float3",
+            "dflt": "0.03, 0.24, 0.26",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Color"
+            },
+            "UIGroup": "WaterMaterial"
+        },
+        {
+            "name": "_SSSHeightMin",
+            "type": "Float",
+            "dflt": "0",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "2"
+            },
+            "UIGroup": "WaterMaterial"
+        },
+        {
+            "name": "_SSSHeightMax",
+            "type": "Float",
+            "dflt": "0",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "2"
+            },
+            "UIGroup": "WaterMaterial"
+        },
+        {
+            "name": "_SSSStrength",
+            "type": "Float",
+            "dflt": "0.35",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "1"
+            },
+            "UIGroup": "WaterMaterial"
+        },
+        {
+            "name": "_FogColor",
+            "type": "Float3",
+            "dflt": "0.62, 0.72, 0.82",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Color"
+            },
+            "UIGroup": "Fog"
+        },
+        {
+            "name": "_FogDensity",
+            "type": "Float",
+            "dflt": "0.0025",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "0.01"
+            },
+            "UIGroup": "Fog"
+        },
+        {
+            "name": "_FogStart",
+            "type": "Float",
+            "dflt": "25",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "100"
+            },
+            "UIGroup": "Fog"
+        },
+        {
+            "name": "_HorizonFogPower",
+            "comment": "Sharpness of skybox horizon blend",
+            "type": "Float",
+            "dflt": "6",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
                 "max": "10"
-            }
+            },
+            "UIGroup": "Fog"
+        },
+        {
+            "name": "_MoireFilterStartDist",
+            "comment": "fades out waves at this distance in meters (to avoid noise in the distance)",
+            "type": "Float",
+            "dflt": "25",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "1",
+                "max": "100"
+            },
+            "UIGroup": "WaterMaterial"
+        },
+        {
+            "name": "_MoireFilterSoftness",
+            "comment": "Width of the fade-out zone",
+            "type": "Float",
+            "dflt": "1",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0.1",
+                "max": "2.5"
+            },
+            "UIGroup": "WaterMaterial"
         }
     ],
     "shaders": [
@@ -1259,11 +1394,6 @@
             "name": "Spectrum",
             "fields": [
                 {
-                    "name": "scale",
-                    "type": "Float",
-                    "dflt": "1"
-                },
-                {
                     "name": "angle",
                     "type": "Float",
                     "comment": "Wave propagation angle (0 for head-on waves)"
@@ -1336,6 +1466,10 @@
         },
         {
             "fileName": "s2h_3d.hlsl",
+            "type": "Shader"
+        },
+        {
+            "fileName": "CookTorrance.hlsl",
             "type": "Shader"
         }
     ],

@@ -19,6 +19,14 @@ float2 EulerFormula(float x) {
 {
     float halfN = /*$(Variable:_N)*/ / 2.0f;
 
+
+    float layerSimulationSizes[4] = {
+        float(/*$(Variable:SimulationSizeInMeters1)*/),
+        float(/*$(Variable:SimulationSizeInMeters2)*/),
+        float(/*$(Variable:SimulationSizeInMeters3)*/),
+        float(/*$(Variable:SimulationSizeInMeters4)*/)
+    };
+    
 	//TODO: Parallelize this to 3d dispatch
     for (int i = 0; i < 4; ++i) {
         float4 initialSignal = _InitialSpectrumTextures[int3(id.xy, i)];
@@ -26,7 +34,7 @@ float2 EulerFormula(float x) {
         float2 h0 = initialSignal.xy;
         float2 h0conj = initialSignal.zw;
 
-        float2 k = (id.xy - halfN) * 2.0f * PONY_PI / float(/*$(Variable:_LayerScales1)*/);
+        float2 k = (id.xy - halfN) * 2.0f * PONY_PI / float(layerSimulationSizes[i]);
         float kMag = length(k);
         float oneOverkMag = (kMag > 0.0001f) ? 1.0f / kMag : 1.0f;
 
@@ -48,9 +56,13 @@ float2 EulerFormula(float x) {
         float2 displacementY = hTilde;
         float2 displacementZ = ih * k.y * oneOverkMag;
 
-        float2 displacementX_dx = -hTilde * k.x * k.y * oneOverkMag;
-        float2 displacementY_dx = ih * k.y;
+        float2 displacementX_dx = -hTilde * k.x * k.x * oneOverkMag;
+        float2 displacementY_dx = ih * k.x;
         float2 displacementZ_dx = -hTilde * k.x * k.y * oneOverkMag;
+
+        //float2 displacementX_dx = -hTilde * k.x * k.y * oneOverkMag;
+        //float2 displacementY_dx = ih * k.y;
+        //float2 displacementZ_dx = -hTilde * k.x * k.y * oneOverkMag;
 
         float2 displacementY_dz = ih * k.y;
         float2 displacementZ_dz = -hTilde * k.y * k.y * oneOverkMag;

@@ -17,11 +17,6 @@
     layerParams[2].resolution = /*$(Variable:Resolution3)*/;
     layerParams[3].resolution = /*$(Variable:Resolution4)*/;
 
-    layerParams[0].tiles = /*$(Variable:Tiles1)*/;
-	layerParams[1].tiles = /*$(Variable:Tiles2)*/;
-    layerParams[2].tiles = /*$(Variable:Tiles3)*/;
-    layerParams[3].tiles = /*$(Variable:Tiles4)*/;
-
     layerParams[0].fetch = /*$(Variable:Fetch1)*/;
     layerParams[1].fetch = /*$(Variable:Fetch2)*/;
     layerParams[2].fetch = /*$(Variable:Fetch3)*/;
@@ -34,11 +29,6 @@
 
 
     Struct_Spectrum spectra[4];
-    spectra[0].scale = /*$(Variable:Scale1)*/ / 1000.f;
-    spectra[1].scale = /*$(Variable:Scale2)*/ / 1000.f;
-    spectra[2].scale = /*$(Variable:Scale3)*/ / 1000.f;
-    spectra[3].scale = /*$(Variable:Scale4)*/ / 1000.f;
-
     spectra[0].angle = /*$(Variable:Angle1)*/;
     spectra[1].angle = /*$(Variable:Angle2)*/;
     spectra[2].angle = /*$(Variable:Angle3)*/;
@@ -72,11 +62,11 @@
     // constants and functions from JONSWAP experiment metrics found at https://wikiwaves.org/Ocean-Wave_Spectra
     for (int i = 0; i < 4; i++)
     {
-        float ws = layerParams[i].windSpeed;
-        float f = layerParams[i].fetch;
+        float ws = max(layerParams[i].windSpeed, 0.001f);
+        float f  = max(layerParams[i].fetch, 0.001f);
 
-        spectra[i].alpha = 0.076f * pow(ws * ws / (/*$(Variable:_Gravity)*/ * f), 0.022f);
-        spectra[i].peakOmega = pow(/*$(Variable:_Gravity)*/ * /*$(Variable:_Gravity)*/ / (ws * f), 0.33f);
+        spectra[i].alpha = 0.076f * pow(ws * ws / (/*$(Variable:_Gravity)*/ * f), 0.22f);
+        spectra[i].peakOmega = 22.0f * pow(/*$(Variable:_Gravity)*/ * /*$(Variable:_Gravity)*/ / (ws * f), 0.33f);
         _Spectra[i] = spectra[i];
     }
 
