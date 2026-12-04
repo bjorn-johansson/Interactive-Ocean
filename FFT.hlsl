@@ -61,7 +61,7 @@ groupshared float4 fftSharedBuffer[2][SIZE];
 }
 
 // IFFTs output flipped/mirrored data so it needs to be permuted
-// real signals only need half the spectrum, as values higher than the nyquist spectrum will be mirrored with
+// real signals only need half the spectrum, as values higher than the nyquist spectrum will be mirrored
 float4 Permute(float4 data, uint3 id) {
     return data * (1.0f - 2.0f * ((id.x + id.y) % 2));
 }
@@ -93,16 +93,19 @@ float4 Permute(float4 data, uint3 id) {
             GroupMemoryBarrierWithGroupSync();
         }
 
-        float2 lambda = float2(1, 1); //stretch final output
+        //float2 lambda = float2(1, 1); //stretch final output
+        //
+        //float4 hTildeDisplacement = Permute(fftSharedBuffer[uint(flag)][threadIndex], id);
 
-        float4 hTildeDisplacement = Permute(fftSharedBuffer[uint(flag)][threadIndex], id);
 
-        float2 dxdz = hTildeDisplacement.rg;
-        float2 dydxz = hTildeDisplacement.ba;
-
-        float4 displacement = float4(lambda.x * dxdz.x, dydxz.x, lambda.y * dxdz.y, 0.0);
-
-        _FourierTextures[int3(id.yx, layerIndex)] = displacement;
+        float4 result = Permute(fftSharedBuffer[uint(flag)][threadIndex], id);
+        _FourierTextures[int3(id.yx, layerIndex)] = result;
+        //float2 dxdz = hTildeDisplacement.rg;
+        //float2 dydxz = hTildeDisplacement.ba;
+//
+        //float4 displacement = float4(lambda.x * dxdz.x, dydxz.x, lambda.y * dxdz.y, 0.0);
+//
+        //_FourierTextures[int3(id.yx, layerIndex)] = displacement;
     }
 }
 

@@ -28,17 +28,17 @@ float2 UniformToGaussian(float u1, float u2)
     return float2(radius * cos(angle), radius * sin(angle));
 }
 
-float Dispersion(float fWaveLength)
+float Dispersion(float kMag)
 {
-    return sqrt(_Gravity * fWaveLength * tanh(min(fWaveLength * _Depth, 20))); //min() is done to avoid doing more expensive tanh calculations when result is known to be very close to 1.
+    return sqrt(_Gravity * kMag * tanh(min(kMag * _Depth, 20))); //min() is done to avoid doing more expensive tanh calculations when result is known to be very close to 1.
 }
 
-float DispersionDerivative(float fWaveLength, float omega) 
+float DispersionDerivative(float kMag, float omega) 
 {
-    float th = tanh(min(fWaveLength * _Depth, 20));
-    float ch2 = cosh(fWaveLength * _Depth);
+    float th = tanh(min(kMag * _Depth, 20));
+    float ch2 = cosh(kMag * _Depth);
     ch2 *= ch2;
-    return _Gravity / (2 * omega) * (_Depth * fWaveLength / ch2 + th);
+    return _Gravity / (2 * omega) * (_Depth * kMag / ch2 + th);
 }
 
 //----------------------- code for horizontal movement taken from Acerola ----------------------------------------------
@@ -82,7 +82,7 @@ float TMACorrection(float omega)
 }
 //------------------------ back to my code -----------------------------------------------------------------------------
 
-// follows this formula https://wikiwaves.org/Ocean-Wave_Spectra
+// follows this formula https://wikiwaves.org/Ocean-Wave_Spectra (now only accessible through internet archive)
 float JONSWAP(float omega, Struct_Spectrum spectrum)
 {
     float sigma = 0.07f;
@@ -103,9 +103,9 @@ float JONSWAP(float omega, Struct_Spectrum spectrum)
             * pow(abs(spectrum.gamma), r);
 }
 
-float LowPassFilter(float fWaveLength, Struct_Spectrum spectrum) 
+float LowPassFilter(float kMag, Struct_Spectrum spectrum) 
 {
-    return exp(-spectrum.fadeSmallWaves * spectrum.fadeSmallWaves * fWaveLength * fWaveLength);
+    return exp(-spectrum.fadeSmallWaves * spectrum.fadeSmallWaves * kMag * kMag);
 }
 
 /*$(_compute:CSInitializeJONSWAP)*/(uint3 DTid : SV_DispatchThreadID)
@@ -128,19 +128,19 @@ float LowPassFilter(float fWaveLength, Struct_Spectrum spectrum)
 
         float fWaveDelta = 2.0f * PI / float(layerSimulationSizes[i]); // change to array      // Frequency step size
         float2 fWave = (id.xy - halfN) * fWaveDelta;         // Wave vector in frequency domain
-        float fWaveLength = length(fWave);                   // Wave magnitude
+        float kMag = length(fWave);                          // Wave magnitude
 
         //is wave within allowed range
-        if (_LowCutoff < fWaveLength && fWaveLength < _HighCutoff)
+        if (_LowCutoff < kMag && kMag < _HighCutoff)
         {
             float fAngle = atan2(fWave.x, fWave.y);
-            float omega = Dispersion(fWaveLength);
-            float omegaDerivative = DispersionDerivative(fWaveLength, omega); 
+            float dispersion = Dispersion(kMag);
+            float dispersionDerivative = DispersionDerivative(kMag, dispersion); 
             
             //create spectrum
-            float spectrum = JONSWAP(omega, _Spectra[i])
-                * DirectionSpectrum(fAngle, omega, _Spectra[i])
-                * LowPassFilter(fWaveLength, _Spectra[i]);
+            float spectrum = JONSWAP(dispersion, _Spectra[i])
+                * DirectionSpectrum(fAngle, dispersion, _Spectra[i])
+                * LowPassFilter(kMag, _Spectra[i]);
             
             //generate 2 random gaussian vectors to avoid having real and imaginary parts dependent on eachother
             float2 randomGaussian1 = UniformToGaussian(Hash(seed), Hash(seed * 2));
@@ -148,7 +148,7 @@ float LowPassFilter(float fWaveLength, Struct_Spectrum spectrum)
             float2 gauss = float2(randomGaussian2.x, randomGaussian1.y);
             
             //write to texture
-            float2 wave = float2(gauss * sqrt(2.0f * spectrum * abs(omegaDerivative) / fWaveLength * fWaveDelta * fWaveDelta));
+            float2 wave = float2(gauss * sqrt(2.0f * spectrum * abs(dispersionDerivative) / kMag * fWaveDelta * fWaveDelta));
 
             _InitialSpectrumTextures[int3(id.xy, i)] = float4(wave, 0.0, 0.0);
         }

@@ -15,6 +15,25 @@ float2 EulerFormula(float x) {
 }
 
 
+float FiniteDepthDispersion(float kMag)
+{
+    //min() is done to avoid doing more expensive tanh calculations when result is known to be very close to 1.
+    return sqrt(/*$(Variable:_Gravity)*/ * kMag * tanh(min(kMag * /*$(Variable:_Depth)*/, 20))); 
+}
+float DeepwaterDispersion(float kMag)
+{
+    return sqrt(/*$(Variable:_Gravity)*/ * kMag);
+}
+float QuantizedDispersion(float kMag)
+{
+    //A quantized dispersion trick from tessendorfs paper, makes dispersion loop based on repeat time
+	//avoids floating point issues as frametime becomes very high.
+    float _RepeatTime = 100; //set random val for now, replace if actually used.
+    float angularFreq = 2.0f * PONY_PI / _RepeatTime;
+    float dispersion = floor(sqrt(/*$(Variable:_Gravity)*/ * kMag) / angularFreq) * angularFreq * /*$(Variable:iTimeDelta)*/;
+    return dispersion;
+}
+
 /*$(_compute:CSProgressJONSWAP)*/(uint3 id: SV_DispatchThreadID)
 {
     float halfN = /*$(Variable:_N)*/ / 2.0f;
@@ -38,14 +57,8 @@ float2 EulerFormula(float x) {
         float kMag = length(k);
         float oneOverkMag = (kMag > 0.0001f) ? 1.0f / kMag : 1.0f;
 
-		//A quantized dispersion trick from tessendorfs paper, makes dispersion loop based on repeat time
-		//avoids floating point issues as frametime becomes very high.
-        //float angularFreq = 2.0f * PONY_PI / _RepeatTime;
-        //float dispersion = floor(sqrt(_Gravity * kMag) / angularFreq) * angularFreq * _FrameTime;
-        //float2 exponent = EulerFormula(dispersion);
-
-        float omega = sqrt(/*$(Variable:_Gravity)*/ * kMag);
-        float phase = omega * /*$(Variable:iTime)*/;
+        float dispersion = FiniteDepthDispersion(kMag);
+        float phase = dispersion * /*$(Variable:iTime)*/;
         float2 exponent = float2(cos(phase), sin(phase));
 
         float2 hTilde = ComplexMult(h0, exponent) + ComplexMult(h0conj, float2(exponent.x, -exponent.y));

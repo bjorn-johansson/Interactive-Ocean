@@ -70,12 +70,12 @@
         {
             "name": "_HighCutoff",
             "type": "Float",
-            "dflt": "2000.0",
+            "dflt": "100.0",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
                 "min": "0",
-                "max": "2000000"
+                "max": "100"
             }
         },
         {
@@ -112,7 +112,7 @@
                 "min": "0",
                 "max": "2"
             },
-            "UIGroup": "SpectrumParams1"
+            "UIGroup": "LayerParameters1"
         },
         {
             "name": "Angle2",
@@ -125,7 +125,7 @@
                 "min": "0",
                 "max": "2"
             },
-            "UIGroup": "SpectrumParams2"
+            "UIGroup": "LayerParameters2"
         },
         {
             "name": "Angle3",
@@ -138,7 +138,7 @@
                 "min": "0",
                 "max": "2"
             },
-            "UIGroup": "SpectrumParams3"
+            "UIGroup": "LayerParameters3"
         },
         {
             "name": "Angle4",
@@ -151,7 +151,7 @@
                 "min": "0",
                 "max": "2"
             },
-            "UIGroup": "SpectrumParams4"
+            "UIGroup": "LayerParameters4"
         },
         {
             "name": "SpreadBlend1",
@@ -164,7 +164,7 @@
                 "min": "0",
                 "max": "1"
             },
-            "UIGroup": "SpectrumParams1"
+            "UIGroup": "LayerParameters1"
         },
         {
             "name": "SpreadBlend2",
@@ -177,7 +177,7 @@
                 "min": "0",
                 "max": "1"
             },
-            "UIGroup": "SpectrumParams2"
+            "UIGroup": "LayerParameters2"
         },
         {
             "name": "SpreadBlend3",
@@ -190,7 +190,7 @@
                 "min": "0",
                 "max": "1"
             },
-            "UIGroup": "SpectrumParams3"
+            "UIGroup": "LayerParameters3"
         },
         {
             "name": "SpreadBlend4",
@@ -203,7 +203,7 @@
                 "min": "0",
                 "max": "1"
             },
-            "UIGroup": "SpectrumParams4"
+            "UIGroup": "LayerParameters4"
         },
         {
             "name": "Swell1",
@@ -216,7 +216,7 @@
                 "min": "0",
                 "max": "1"
             },
-            "UIGroup": "SpectrumParams1"
+            "UIGroup": "LayerParameters1"
         },
         {
             "name": "Swell2",
@@ -229,7 +229,7 @@
                 "min": "0",
                 "max": "1"
             },
-            "UIGroup": "SpectrumParams2"
+            "UIGroup": "LayerParameters2"
         },
         {
             "name": "Swell3",
@@ -242,7 +242,7 @@
                 "min": "0",
                 "max": "1"
             },
-            "UIGroup": "SpectrumParams3"
+            "UIGroup": "LayerParameters3"
         },
         {
             "name": "Swell4",
@@ -255,7 +255,7 @@
                 "min": "0",
                 "max": "1"
             },
-            "UIGroup": "SpectrumParams4"
+            "UIGroup": "LayerParameters4"
         },
         {
             "name": "Alpha1",
@@ -267,7 +267,7 @@
                 "min": "0.001",
                 "max": "0.2"
             },
-            "UIGroup": "SpectrumParams1"
+            "UIGroup": "LayerParameters1"
         },
         {
             "name": "Alpha2",
@@ -279,7 +279,7 @@
                 "min": "0.001",
                 "max": "0.2"
             },
-            "UIGroup": "SpectrumParams2"
+            "UIGroup": "LayerParameters2"
         },
         {
             "name": "Alpha3",
@@ -291,7 +291,7 @@
                 "min": "0.001",
                 "max": "0.2"
             },
-            "UIGroup": "SpectrumParams3"
+            "UIGroup": "LayerParameters3"
         },
         {
             "name": "Alpha4",
@@ -303,7 +303,7 @@
                 "min": "0.001",
                 "max": "0.2"
             },
-            "UIGroup": "SpectrumParams4"
+            "UIGroup": "LayerParameters4"
         },
         {
             "name": "PeakOmega1",
@@ -315,7 +315,7 @@
                 "min": "0",
                 "max": "2"
             },
-            "UIGroup": "SpectrumParams1"
+            "UIGroup": "LayerParameters1"
         },
         {
             "name": "PeakOmega2",
@@ -327,7 +327,7 @@
                 "min": "0",
                 "max": "2"
             },
-            "UIGroup": "SpectrumParams2"
+            "UIGroup": "LayerParameters2"
         },
         {
             "name": "PeakOmega3",
@@ -339,7 +339,7 @@
                 "min": "0",
                 "max": "2"
             },
-            "UIGroup": "SpectrumParams3"
+            "UIGroup": "LayerParameters3"
         },
         {
             "name": "PeakOmega4",
@@ -351,7 +351,7 @@
                 "min": "0",
                 "max": "2"
             },
-            "UIGroup": "SpectrumParams4"
+            "UIGroup": "LayerParameters4"
         },
         {
             "name": "Gamma1",
@@ -364,7 +364,7 @@
                 "min": "0.001",
                 "max": "5"
             },
-            "UIGroup": "SpectrumParams1"
+            "UIGroup": "LayerParameters1"
         },
         {
             "name": "Gamma2",
@@ -377,7 +377,7 @@
                 "min": "0.001",
                 "max": "5"
             },
-            "UIGroup": "SpectrumParams2"
+            "UIGroup": "LayerParameters2"
         },
         {
             "name": "Gamma3",
@@ -390,7 +390,7 @@
                 "min": "0.001",
                 "max": "5"
             },
-            "UIGroup": "SpectrumParams3"
+            "UIGroup": "LayerParameters3"
         },
         {
             "name": "Gamma4",
@@ -403,7 +403,7 @@
                 "min": "0.001",
                 "max": "5"
             },
-            "UIGroup": "SpectrumParams4"
+            "UIGroup": "LayerParameters4"
         },
         {
             "name": "FadeSmallWaves1",
@@ -416,7 +416,7 @@
                 "min": "0",
                 "max": "10"
             },
-            "UIGroup": "SpectrumParams1"
+            "UIGroup": "LayerParameters1"
         },
         {
             "name": "FadeSmallWaves2",
@@ -429,7 +429,7 @@
                 "min": "0",
                 "max": "10"
             },
-            "UIGroup": "SpectrumParams2"
+            "UIGroup": "LayerParameters2"
         },
         {
             "name": "FadeSmallWaves3",
@@ -442,7 +442,7 @@
                 "min": "0",
                 "max": "10"
             },
-            "UIGroup": "SpectrumParams3"
+            "UIGroup": "LayerParameters4"
         },
         {
             "name": "FadeSmallWaves4",
@@ -455,7 +455,7 @@
                 "min": "0",
                 "max": "10"
             },
-            "UIGroup": "SpectrumParams4"
+            "UIGroup": "LayerParameters4"
         },
         {
             "name": "Resolution1",
@@ -1138,6 +1138,32 @@
                 "max": "2.5"
             },
             "UIGroup": "WaterMaterial"
+        },
+        {
+            "name": "_EWaveSimSize",
+            "comment": "size of area that is simulated. in meters",
+            "type": "Float",
+            "dflt": "100",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "10",
+                "max": "512"
+            },
+            "UIGroup": "eWave"
+        },
+        {
+            "name": "_OcclusionMapSourceScalar",
+            "comment": "Intensity of sources in the occlusion map",
+            "type": "Float",
+            "dflt": "0.1",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "1"
+            },
+            "UIGroup": "eWave"
         }
     ],
     "shaders": [
@@ -1299,16 +1325,16 @@
             "entryPoint": "CSAssembleMaps",
             "resources": [
                 {
-                    "name": "_FourierTextures",
-                    "access": "SRV",
+                    "name": "_OceanDisplacementTextures",
+                    "access": "UAV",
                     "type": "Texture",
                     "texture": {
                         "dimension": "Texture3D"
                     }
                 },
                 {
-                    "name": "_OceanDisplacementTextures",
-                    "access": "UAV",
+                    "name": "_FourierTextures",
+                    "access": "SRV",
                     "type": "Texture",
                     "texture": {
                         "dimension": "Texture3D"
@@ -1319,7 +1345,8 @@
                     "access": "UAV",
                     "type": "Texture",
                     "texture": {
-                        "dimension": "Texture3D"
+                        "dimension": "Texture3D",
+                        "viewType": "Float2"
                     }
                 }
             ]
@@ -1410,6 +1437,39 @@
                     "buffer": {
                         "type": "Uint"
                     }
+                }
+            ]
+        },
+        {
+            "name": "CSAddDisturbance",
+            "fileName": "Disturbance.hlsl",
+            "entryPoint": "CSAddDisturbance",
+            "resources": [
+                {
+                    "name": "_DisturbanceTexture",
+                    "access": "UAV",
+                    "type": "Texture"
+                },
+                {
+                    "name": "_OcclusionMap",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "viewType": "Uint"
+                    }
+                },
+                {
+                    "name": "_OceanDisplacementTextures",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "dimension": "Texture3D"
+                    }
+                }
+            ],
+            "samplers": [
+                {
+                    "name": "LinearWrap"
                 }
             ]
         }
@@ -1597,7 +1657,7 @@
             "actionComputeShader": {
                 "name": "PackConjugates",
                 "editorPos": [
-                    357.0,
+                    325.0,
                     -174.0
                 ],
                 "linkProperties": [
@@ -1630,7 +1690,7 @@
             "resourceTexture": {
                 "name": "_SpectrumTextures",
                 "editorPos": [
-                    632.0,
+                    413.0,
                     -78.0
                 ],
                 "format": {
@@ -1650,7 +1710,7 @@
             "resourceTexture": {
                 "name": "_FourierTextures",
                 "editorPos": [
-                    948.0,
+                    729.0,
                     -62.0
                 ],
                 "format": {
@@ -1668,11 +1728,12 @@
         },
         {
             "resourceTexture": {
-                "name": "_OceanDisplacementTextures",
+                "name": "_OceanDisplacementTexture",
                 "editorPos": [
-                    1354.0,
-                    -78.0
+                    1146.0,
+                    -238.0
                 ],
+                "transient": false,
                 "format": {
                     "format": "RGBA32_Float"
                 },
@@ -1690,11 +1751,11 @@
             "resourceTexture": {
                 "name": "_OceanSlopeTextures",
                 "editorPos": [
-                    1386.0,
-                    -30.0
+                    1856.0,
+                    -94.0
                 ],
                 "format": {
-                    "format": "RGBA32_Float"
+                    "format": "RG32_Float"
                 },
                 "size": {
                     "multiply": [
@@ -1710,7 +1771,7 @@
             "actionComputeShader": {
                 "name": "ProgressJONSWAP",
                 "editorPos": [
-                    805.0,
+                    586.0,
                     -174.0
                 ],
                 "linkProperties": [
@@ -1743,7 +1804,7 @@
             "actionComputeShader": {
                 "name": "HorizontalFFT",
                 "editorPos": [
-                    1141.0,
+                    922.0,
                     -158.0
                 ],
                 "linkProperties": [
@@ -1778,7 +1839,7 @@
             "actionComputeShader": {
                 "name": "VerticalFFT",
                 "editorPos": [
-                    1344.0,
+                    1125.0,
                     -158.0
                 ],
                 "linkProperties": [
@@ -1813,8 +1874,8 @@
             "actionComputeShader": {
                 "name": "AssembleMaps",
                 "editorPos": [
-                    1637.0,
-                    -142.0
+                    2037.0,
+                    -148.0
                 ],
                 "linkProperties": [
                     {},
@@ -1823,14 +1884,14 @@
                 ],
                 "connections": [
                     {
+                        "srcPin": "_OceanDisplacementTextures",
+                        "dstNode": "Node 1",
+                        "dstPin": "Pin"
+                    },
+                    {
                         "srcPin": "_FourierTextures",
                         "dstNode": "VerticalFFT",
                         "dstPin": "_FourierTextures"
-                    },
-                    {
-                        "srcPin": "_OceanDisplacementTextures",
-                        "dstNode": "_OceanDisplacementTextures",
-                        "dstPin": "resource"
                     },
                     {
                         "srcPin": "_OceanSlopeTextures",
@@ -1852,10 +1913,13 @@
             "actionDrawCall": {
                 "name": "Node",
                 "editorPos": [
-                    2002.0,
-                    -125.0
+                    2370.0,
+                    2.0
                 ],
                 "linkProperties": [
+                    {},
+                    {},
+                    {},
                     {},
                     {},
                     {},
@@ -1888,6 +1952,7 @@
                 "countPerInstance": 1572864,
                 "depthTargetClear": true,
                 "depthTest": "Greater",
+                "cullMode": "Back",
                 "frontIsCounterClockwise": false,
                 "shadingRateImage": {
                     "node": "RenderTarget"
@@ -1911,9 +1976,15 @@
                     {
                         "node": "DrawSkybox"
                     },
-                    {},
-                    {},
-                    {},
+                    {
+                        "node": "OcclusionMap"
+                    },
+                    {
+                        "node": "AddDisturbance"
+                    },
+                    {
+                        "node": "_DisturbanceTexture"
+                    },
                     {},
                     {},
                     {}
@@ -1928,8 +1999,8 @@
             "resourceTexture": {
                 "name": "RenderTarget",
                 "editorPos": [
-                    1655.0,
-                    130.0
+                    2023.0,
+                    257.0
                 ],
                 "format": {
                     "format": "RGBA8_Unorm"
@@ -1947,8 +2018,8 @@
             "resourceTexture": {
                 "name": "DepthTarget",
                 "editorPos": [
-                    1803.0,
-                    66.0
+                    2171.0,
+                    193.0
                 ],
                 "format": {
                     "format": "D32_Float"
@@ -1966,8 +2037,8 @@
             "actionComputeShader": {
                 "name": "DrawSkybox",
                 "editorPos": [
-                    1765.0,
-                    130.0
+                    2133.0,
+                    257.0
                 ],
                 "linkProperties": [
                     {}
@@ -1995,8 +2066,8 @@
             "actionComputeShader": {
                 "name": "BuildIndices",
                 "editorPos": [
-                    1733.0,
-                    2.0
+                    2101.0,
+                    129.0
                 ],
                 "linkProperties": [
                     {}
@@ -2024,8 +2095,8 @@
             "resourceBuffer": {
                 "name": "_OceanIndices",
                 "editorPos": [
-                    1564.0,
-                    18.0
+                    1932.0,
+                    145.0
                 ],
                 "transient": false,
                 "format": {
@@ -2041,12 +2112,114 @@
                 "name": "DummyBuffer",
                 "comment": "Indexed drawing requires a vertex buffer",
                 "editorPos": [
-                    1723.0,
-                    -46.0
+                    2091.0,
+                    81.0
                 ],
                 "format": {
                     "type": "Float"
                 }
+            }
+        },
+        {
+            "resourceTexture": {
+                "name": "OcclusionMap",
+                "editorPos": [
+                    1153.0,
+                    -302.0
+                ],
+                "transient": false,
+                "visibility": "Imported",
+                "format": {
+                    "format": "R8_Unorm"
+                },
+                "size": {
+                    "multiply": [
+                        512,
+                        512,
+                        1
+                    ]
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "AddDisturbance",
+                "editorPos": [
+                    1381.0,
+                    -350.0
+                ],
+                "linkProperties": [
+                    {},
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "_DisturbanceTexture",
+                        "dstNode": "_DisturbanceTexture",
+                        "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "_OcclusionMap",
+                        "dstNode": "OcclusionMap",
+                        "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "_OceanDisplacementTextures",
+                        "dstNode": "_OceanDisplacementTexture",
+                        "dstPin": "resource"
+                    }
+                ],
+                "shader": {
+                    "name": "CSAddDisturbance"
+                },
+                "dispatchSize": {
+                    "multiply": [
+                        512,
+                        512,
+                        1
+                    ]
+                }
+            }
+        },
+        {
+            "resourceTexture": {
+                "name": "_DisturbanceTexture",
+                "comment": "h(x,t) and phi(x,t) in Tessendorfs literature",
+                "editorPos": [
+                    1118.0,
+                    -350.0
+                ],
+                "transient": false,
+                "format": {
+                    "format": "RG32_Float"
+                },
+                "size": {
+                    "multiply": [
+                        512,
+                        512,
+                        1
+                    ]
+                }
+            }
+        },
+        {
+            "reroute": {
+                "name": "Node 1",
+                "editorPos": [
+                    1387.0,
+                    -139.0
+                ],
+                "linkProperties": [
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "Pin",
+                        "dstNode": "_OceanDisplacementTexture",
+                        "dstPin": "resource"
+                    }
+                ]
             }
         }
     ]

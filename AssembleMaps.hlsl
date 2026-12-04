@@ -23,8 +23,12 @@ float4 Permute(float4 data, uint3 id) {
         float3 displacement = float3(lambda.x * dxdz.x, dydxz.x, lambda.y * dxdz.y);
         float2 slopes = dyxdyz / (1 + abs(dxxdzz * lambda));
 
+        //making displacement and slopemaps into single-layer textures would remove a shit ton of texture reads + memory usage.
+        //however, the ocean would only tile if each layers simulation size was an integer division of the largest sim. 
+        //This also means that the largest area the ocean could go without visible repetition would be equal to the largest sim size.
+        //Finally, a high-frequency texture would have to be mapped to a much larger area, making us lose a shit ton of detail.
         _OceanDisplacementTextures[int3(id.xy, i)] = float4(displacement, 1.0f);
-        _OceanSlopeTextures[int3(id.xy, i)] = float4(slopes, 0, 1); // TODO: should not be a float4 texture
+        _OceanSlopeTextures[int3(id.xy, i)] = slopes; // TODO: should not be a float4 texture
     }
 }
 

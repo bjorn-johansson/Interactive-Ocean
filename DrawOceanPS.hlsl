@@ -237,12 +237,23 @@ PSOutput PSOcean(PSInput input)
     float causticFilter = 1.0f / (1.0f + causticDistRatio * causticDistRatio);
     float caustics = ComputeProceduralCaustics(causticXZ) * causticFilter * exp(-opticalPath * 0.35f) * saturate(L_sun.y * 2.0f);
 
-    float3 seabedAlbedo = float3(0.16f, 0.15f, 0.12f);
-    float3 seabedLight = seabedAlbedo * (diffuseEnv + sunColor * sunIntensity * 0.12f * (1.0f + caustics));
+    //draw a square around the area simulated with eWave
+    float eWaveHalfSize = 0.5f * float(/*$(Variable:_EWaveSimSize)*/);
+    float2 dBox = abs(input.baseXZ) - eWaveHalfSize;
+    float signedDistToEdge = length(max(dBox, 0.0f)) + min(max(dBox.x, dBox.y), 0.0f);
+
+    // Anti-aliased line: at least 12cm wide up close, and at least ~2.5 pixels wide at distance
+    float aa = max(fwidth(signedDistToEdge), 1e-4f);
+    float lineHalfWidth = max(0.12f, aa * 1.25f);
+    float edgeMask = 1.0f - smoothstep(lineHalfWidth - aa, lineHalfWidth + aa, abs(signedDistToEdge));
+
+    float3 edgeAlbedo     = float3(1.0f, 0.25f, 0.10f);
+    float3 seabedAlbedo   = lerp(float3(0.16f, 0.15f, 0.12f), edgeAlbedo, edgeMask);
+    float3 seabedLight    = seabedAlbedo * (diffuseEnv + sunColor * sunIntensity * 0.12f * (1.0f + caustics));
     float3 refractedBottom = seabedLight * transmittance;
 
-    float3 deepWaterColor = /*$(Variable:_DeepWaterColor)*/;
-    float sunVolumeGlow = 0.08f * sunIntensity * (0.4f + 0.6f * saturate(L_sun.y));
+    float3 deepWaterColor = lerp(/*$(Variable:_DeepWaterColor)*/, edgeAlbedo, edgeMask);
+    float sunVolumeGlow   = 0.08f * sunIntensity * (0.4f + 0.6f * saturate(L_sun.y));
     float3 volumeRadiance = deepWaterColor * (diffuseEnv * 2.5f + sunColor * sunVolumeGlow);
     float3 volumeInscatter = (1.0f - transmittance) * volumeRadiance;
 
