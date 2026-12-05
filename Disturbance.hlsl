@@ -3,11 +3,38 @@
 
 //based on Tessendorfs eWave implementation described in https://jtessen.people.clemson.edu/reports/papers_files/simdoc.pdf
 
+
+
+
+
+
+/*
+
+TODO:
+fix dt usage
+add trim / boundary condition
+consider if horizontal disp is worth it.
+consider if normals should be FFTd, they seem pretty meh.
+might be an artifact of the texture resolution rather than forward diff though
+
+*/
+
+
+
+
+
+
+
+
+
+
+
 /*$(_compute:CSAddDisturbance)*/(uint2 id : SV_DispatchThreadID)
 {
 
 	float eWaveSimSize = float(/*$(Variable:_EWaveSimSize)*/);
     float dt = float(/*$(Variable:iTimeDelta)*/);
+    dt = min(dt, 0.0333f);
 
     float layerSimulationSizes[4] = {
         float(/*$(Variable:SimulationSizeInMeters1)*/),
@@ -27,15 +54,17 @@
     float2 simUV   = (float2(id) + 0.5f) / float2(512, 512);
     float2 worldXZ = (simUV - 0.5f) * eWaveSimSize;
 
-    float O        = _OcclusionMap[id].x;
-    float2 hv      = _DisturbanceTexture[id].xy;
+    const float O = saturate(_OcclusionMap[id].x);
+    float2 hv      = _DisturbanceTexture[id].xy; //height / velocity potential
     float height   = hv.x;
     float velocity = hv.y;
 
     //eq 74, Suppress existing eWave height inside occluded areas
-    float hO = O * height;
+    height = O * height;
+
     //eq 75, sources, could potentially use a separate map from occluders.
     float Sh = (1.0f - O) * float(/*$(Variable:_OcclusionMapSourceScalar)*/);
+    height += Sh * dt;
 
     //ambient waves from the ocean sim
     float hA = 0.0f;
@@ -50,7 +79,10 @@
         hA += _OceanDisplacementTextures.SampleLevel(LinearWrap, float3(uv, w), 0).y;
     }
 
-	
+    //eq 77 have waves propagate back out of obstruction
+    height -= hA * (1 - O);
+
+    _DisturbanceTexture[id] = float2(height, velocity);
 }
 
 /*

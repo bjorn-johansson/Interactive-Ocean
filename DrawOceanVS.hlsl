@@ -30,7 +30,7 @@ VSOutput VSmain(VSInput input)
 
     // Linear + cubic blend prevents sub-millimeter triangles at ndc = 0 while stretching to the horizon
     float2 ndc2 = ndc * ndc;
-    float2 warped = lerp(ndc, ndc * ndc2, 1.f);
+    float2 warped = lerp(ndc, ndc * ndc2, 0.8f);
 
     // Anchor patch center to CameraPos (snapped to 10m grid so vertices don't swim as camera moves)
     float3 cameraPos = /*$(Variable:CameraPos)*/;
@@ -67,6 +67,12 @@ VSOutput VSmain(VSInput input)
         totalDisplacement += _OceanDisplacementTextures.SampleLevel(LinearWrap, float3(uv, w), 0).xyz;
     }
 
+
+    //apply eWave
+    float eWaveSimSize = /*$(Variable:_EWaveSimSize)*/;
+    float2 uv = basePos.xz / eWaveSimSize + 0.5f;
+    totalDisplacement.y += _eWaveDisplacementTexture.SampleLevel(LinearClamp, uv, 0).x;
+
     float3 worldPos = basePos + totalDisplacement;
 
     ret.position     = mul(float4(worldPos, 1.0f), /*$(Variable:ViewProjMtx)*/);
@@ -79,4 +85,5 @@ VSOutput VSmain(VSInput input)
 /*
 Shader Resources:
     Texture _OceanDisplacementTextures (as SRV)
+    Texture _eWaveDisplacementTexture (as SRV)
 */

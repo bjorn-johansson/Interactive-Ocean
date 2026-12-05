@@ -47,13 +47,13 @@ float QuantizedDispersion(float kMag)
     };
     
 	//TODO: Parallelize this to 3d dispatch
-    for (int i = 0; i < 4; ++i) {
-        float4 initialSignal = _InitialSpectrumTextures[int3(id.xy, i)];
+    //for (int i = 0; i < 4; ++i) {
+        float4 initialSignal = _InitialSpectrumTextures[int3(id.xy, id.z)];
 
         float2 h0 = initialSignal.xy;
         float2 h0conj = initialSignal.zw;
 
-        float2 k = (id.xy - halfN) * 2.0f * PONY_PI / float(layerSimulationSizes[i]);
+        float2 k = (id.xy - halfN) * 2.0f * PONY_PI / float(layerSimulationSizes[id.z]);
         float kMag = length(k);
         float oneOverkMag = (kMag > 0.0001f) ? 1.0f / kMag : 1.0f;
 
@@ -85,9 +85,9 @@ float QuantizedDispersion(float kMag)
         // slopes are derivatives of the displacement
         float2 hTildeSlopeX = float2(displacementY_dx.x - displacementY_dz.y, displacementY_dx.y + displacementY_dz.x);
         float2 hTildeSlopeZ = float2(displacementX_dx.x - displacementZ_dz.y, displacementX_dx.y + displacementZ_dz.x);
-        _SpectrumTextures[int3(id.xy, i * 2)] = float4(hTildeDisplacementX, hTildeDisplacementZ);
-        _SpectrumTextures[int3(id.xy, i * 2 + 1)] = float4(hTildeSlopeX, hTildeSlopeZ);
-    }
+        _SpectrumTextures[int3(id.xy, id.z * 2)] = float4(hTildeDisplacementX, hTildeDisplacementZ);
+        _SpectrumTextures[int3(id.xy, id.z * 2 + 1)] = float4(hTildeSlopeX, hTildeSlopeZ);
+    //}
 }
 
 /*

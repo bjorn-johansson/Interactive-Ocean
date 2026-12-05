@@ -3,6 +3,9 @@
 #define PONY_PI 3.14159265f
 #define TWO_PONY_PI 6.28318531f
 
+static const uint SIZE = 512;
+static const uint LOG2_SIZE = 9;
+
 float2 ComplexMult(float2 a, float2 b) {
     return float2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x);
 }
@@ -12,8 +15,6 @@ float2 ComplexMult(float2 a, float2 b) {
 float2 EulerFormula(float x) {
     return float2(cos(x), sin(x));
 }
-static const uint SIZE = 512;
-static const uint LOG2_SIZE = 9;
 
 void ButterflyValues(uint step, uint index, out uint2 indicies, out float2 twiddle) {
     uint b = SIZE >> (step + 1);        // Stride for this stage
@@ -60,8 +61,8 @@ groupshared float4 fftSharedBuffer[2][SIZE];
     }
 }
 
-// IFFTs output flipped/mirrored data so it needs to be permuted
-// real signals only need half the spectrum, as values higher than the nyquist spectrum will be mirrored
+// This IFFT assumes 0,0 is in the center of the texture, and will output checkerboard flipped/mirrored data, so it needs to be permuted
+// real signals only need half the spectrum, as values higher than the nyquist spectrum will be mirrored anyways
 float4 Permute(float4 data, uint3 id) {
     return data * (1.0f - 2.0f * ((id.x + id.y) % 2));
 }
@@ -93,19 +94,8 @@ float4 Permute(float4 data, uint3 id) {
             GroupMemoryBarrierWithGroupSync();
         }
 
-        //float2 lambda = float2(1, 1); //stretch final output
-        //
-        //float4 hTildeDisplacement = Permute(fftSharedBuffer[uint(flag)][threadIndex], id);
-
-
         float4 result = Permute(fftSharedBuffer[uint(flag)][threadIndex], id);
         _FourierTextures[int3(id.yx, layerIndex)] = result;
-        //float2 dxdz = hTildeDisplacement.rg;
-        //float2 dydxz = hTildeDisplacement.ba;
-//
-        //float4 displacement = float4(lambda.x * dxdz.x, dydxz.x, lambda.y * dxdz.y, 0.0);
-//
-        //_FourierTextures[int3(id.yx, layerIndex)] = displacement;
     }
 }
 

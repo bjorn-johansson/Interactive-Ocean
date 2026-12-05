@@ -17,6 +17,35 @@ struct PSOutput
     float4 colorTarget : SV_Target0;
 };
 
+float3 ApplyEWaveNormal(float3 oceanNormal, float2 baseXZ)
+{
+    float eWaveSimSize = /*$(Variable:_EWaveSimSize)*/;
+    const float texelStep = 1.0f / 512.0f;
+    float dx = eWaveSimSize * texelStep;
+
+    float2 uv = (baseXZ / eWaveSimSize) + 0.5f;
+    float2 edgeFade = smoothstep(0.0f, 0.05f, uv) * (1.0f - smoothstep(0.95f, 1.0f, uv));
+    float mask = edgeFade.x * edgeFade.y;
+
+    // Early out outside the eWave patch
+    if (mask <= 0.0f)
+        return oceanNormal;
+
+    // Forward differences (3 taps) for slopes dh/dx and dh/dz
+    float hC = _eWaveDisplacementTexturePS.SampleLevel(LinearClamp, uv, 0).x;
+    float hR = _eWaveDisplacementTexturePS.SampleLevel(LinearClamp, uv + float2(texelStep, 0.0f), 0).x;
+    float hU = _eWaveDisplacementTexturePS.SampleLevel(LinearClamp, uv + float2(0.0f, texelStep), 0).x;
+
+    float dhdx = ((hR - hC) / dx) * mask;
+    float dhdz = ((hU - hC) / dx) * mask;
+
+    // Combine slopes with existing ocean normal (N = normalize(-dh/dx, 1, -dh/dz))
+    float2 oceanSlope = -oceanNormal.xz / max(oceanNormal.y, 1e-4f);
+    float2 totalSlope = oceanSlope + float2(dhdx, dhdz);
+
+    return normalize(float3(-totalSlope.x, 1.0f, -totalSlope.y));
+}
+
 // Exact Schlick Fresnel for dielectric water (avoids sclamp horizon attenuation in CookTorrance.hlsl)
 float3 FresnelWater(float cosTheta, float3 F0)
 {
@@ -146,6 +175,8 @@ PSOutput PSOcean(PSInput input)
 
     // 3. Construct world-space normal and horizon-safe reflection vector
     float3 N = normalize(float3(-totalSlope.x, 1.0f, -totalSlope.y));
+    N = ApplyEWaveNormal(N, input.baseXZ);
+
     float NdotV = saturate(dot(N, V));
 
     float3 R = reflect(-V, N);

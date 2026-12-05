@@ -11,9 +11,9 @@ float4 Permute(float4 data, uint3 id) {
 {
     float2 lambda = float2(1, 1);
 
-    for (int i = 0; i < 4; ++i) {
-        float4 hTildeDisplacement = _FourierTextures[int3(id.xy, i * 2)];
-        float4 htildeSlope = _FourierTextures[int3(id.xy, i * 2 + 1)];
+    //for (int i = 0; i < 4; ++i) {
+        float4 hTildeDisplacement = _FourierTextures[int3(id.xy, id.z * 2)];
+        float4 htildeSlope = _FourierTextures[int3(id.xy, id.z * 2 + 1)];
 
         float2 dxdz = hTildeDisplacement.rg;
         float2 dydxz = hTildeDisplacement.ba;
@@ -27,9 +27,9 @@ float4 Permute(float4 data, uint3 id) {
         //however, the ocean would only tile if each layers simulation size was an integer division of the largest sim. 
         //This also means that the largest area the ocean could go without visible repetition would be equal to the largest sim size.
         //Finally, a high-frequency texture would have to be mapped to a much larger area, making us lose a shit ton of detail.
-        _OceanDisplacementTextures[int3(id.xy, i)] = float4(displacement, 1.0f);
-        _OceanSlopeTextures[int3(id.xy, i)] = slopes; // TODO: should not be a float4 texture
-    }
+        _OceanDisplacementTextures[int3(id.xy, id.z)] = float4(displacement, 1.0f);
+        _OceanSlopeTextures[int3(id.xy, id.z)] = slopes; // TODO: should not be a float4 texture
+    //}
 }
 
 /*

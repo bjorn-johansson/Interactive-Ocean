@@ -110,7 +110,7 @@ float LowPassFilter(float kMag, Struct_Spectrum spectrum)
 
 /*$(_compute:CSInitializeJONSWAP)*/(uint3 DTid : SV_DispatchThreadID)
 {
-    int2 id = DTid.xy;
+    int3 id = DTid;
     uint seed = id.x + _N * id.y + _N;
     seed += _SeedModifier;
 
@@ -123,10 +123,10 @@ float LowPassFilter(float kMag, Struct_Spectrum spectrum)
         float(/*$(Variable:SimulationSizeInMeters4)*/)
     };
 
-    for (int i = 0; i < 4; ++i){
-        seed += i + uint(Hash(seed) * 10.f);
+    //for (int i = 0; i < 4; ++i){
+        seed += id.z + uint(Hash(seed) * 10.f);
 
-        float fWaveDelta = 2.0f * PI / float(layerSimulationSizes[i]); // change to array      // Frequency step size
+        float fWaveDelta = 2.0f * PI / float(layerSimulationSizes[id.z]); // Frequency step size
         float2 fWave = (id.xy - halfN) * fWaveDelta;         // Wave vector in frequency domain
         float kMag = length(fWave);                          // Wave magnitude
 
@@ -138,9 +138,9 @@ float LowPassFilter(float kMag, Struct_Spectrum spectrum)
             float dispersionDerivative = DispersionDerivative(kMag, dispersion); 
             
             //create spectrum
-            float spectrum = JONSWAP(dispersion, _Spectra[i])
-                * DirectionSpectrum(fAngle, dispersion, _Spectra[i])
-                * LowPassFilter(kMag, _Spectra[i]);
+            float spectrum = JONSWAP(dispersion, _Spectra[id.z])
+                * DirectionSpectrum(fAngle, dispersion, _Spectra[id.z])
+                * LowPassFilter(kMag, _Spectra[id.z]);
             
             //generate 2 random gaussian vectors to avoid having real and imaginary parts dependent on eachother
             float2 randomGaussian1 = UniformToGaussian(Hash(seed), Hash(seed * 2));
@@ -150,37 +150,33 @@ float LowPassFilter(float kMag, Struct_Spectrum spectrum)
             //write to texture
             float2 wave = float2(gauss * sqrt(2.0f * spectrum * abs(dispersionDerivative) / kMag * fWaveDelta * fWaveDelta));
 
-            _InitialSpectrumTextures[int3(id.xy, i)] = float4(wave, 0.0, 0.0);
+            _InitialSpectrumTextures[id] = float4(wave, 0.0, 0.0);
         }
         else {
-            _InitialSpectrumTextures[int3(id.xy, i)] = float4(0.0, 0.0, 1.0, 0.0);
+            _InitialSpectrumTextures[id] = float4(0.0, 0.0, 1.0, 0.0);
         }
-    }
+    //}
 }
 
 /*$(_compute:CSPackConjugates)*/(uint3 DTid : SV_DispatchThreadID)
 {
-    uint2 id = DTid.xy;
+    int3 id = DTid;
     uint halfN = _N / 2;
     if (id.x >= _N || id.y > halfN) return;
     // On the middle and 0 rows, only process the left half (plus center) to avoid race conditions
     if ((id.y == 0 || id.y == halfN) && id.x > halfN) return;
 
-    uint2 conjXY = uint2((_N - id.x) % _N, (_N - id.y) % _N);
+    int2 conjXY = uint2((_N - id.x) % _N, (_N - id.y) % _N);
 
-    for (int i = 0; i < 4; ++i)
+    float2 h0 = _InitialSpectrumTextures[id].rg;
+    float2 h0conj = _InitialSpectrumTextures[uint3(conjXY, id.z)].rg;
+    float mult = /*$(Variable:SpectrumDebugMultiplier)*/;
+    _InitialSpectrumTextures[id] = float4(h0, h0conj.x, -h0conj.y) * mult;
+    if (any(id.xy != conjXY))
     {
-        float2 h0 = _InitialSpectrumTextures[uint3(id, i)].rg;
-        float2 h0conj = _InitialSpectrumTextures[uint3(conjXY, i)].rg;
-
-        float mult = /*$(Variable:SpectrumDebugMultiplier)*/;
-        _InitialSpectrumTextures[uint3(id, i)] = float4(h0, h0conj.x, -h0conj.y) * mult;
-
-        if (any(id != conjXY))
-        {
-            _InitialSpectrumTextures[uint3(conjXY, i)] = float4(h0conj, h0.x, -h0.y) * mult;
-        }
+        _InitialSpectrumTextures[int3(conjXY, id.z)] = float4(h0conj, h0.x, -h0.y) * mult;
     }
+    
 }
 
 /*

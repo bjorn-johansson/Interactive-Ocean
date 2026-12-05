@@ -7,32 +7,28 @@
             "comment": "enable/disable the layer. They are still computed under the hood.",
             "type": "Bool",
             "dflt": "True",
-            "visibility": "User",
-            "transient": true
+            "visibility": "User"
         },
         {
             "name": "_UseLayer2",
             "comment": "enable/disable the layer. They are still computed under the hood.",
             "type": "Bool",
             "dflt": "True",
-            "visibility": "User",
-            "transient": true
+            "visibility": "User"
         },
         {
             "name": "_UseLayer3",
             "comment": "enable/disable the layer. They are still computed under the hood.",
             "type": "Bool",
             "dflt": "True",
-            "visibility": "User",
-            "transient": true
+            "visibility": "User"
         },
         {
             "name": "_UseLayer4",
             "comment": "enable/disable the layer. They are still computed under the hood.",
             "type": "Bool",
             "dflt": "True",
-            "visibility": "User",
-            "transient": true
+            "visibility": "User"
         },
         {
             "name": "_WorldPatchSizeSide",
@@ -638,6 +634,7 @@
             "Static": true,
             "dflt": "1",
             "visibility": "User",
+            "transient": true,
             "UISettings": {
                 "UIHint": "Slider",
                 "min": "-1",
@@ -1264,9 +1261,65 @@
             ]
         },
         {
-            "name": "CSHorizontalFFT",
-            "fileName": "FFT.hlsl",
+            "name": "CSeWaveHorizontalFFT",
+            "fileName": "eWaveFFT.hlsl",
             "entryPoint": "CSHorizontalFFT",
+            "NumThreads": [
+                512,
+                1,
+                1
+            ],
+            "resources": [
+                {
+                    "name": "_InputTexture",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "viewType": "Float2"
+                    }
+                },
+                {
+                    "name": "_FourierTexture",
+                    "access": "UAV",
+                    "type": "Texture"
+                }
+            ]
+        },
+        {
+            "name": "CSeWaveVerticalFFT",
+            "fileName": "eWaveFFT.hlsl",
+            "entryPoint": "CSVerticalFFT",
+            "NumThreads": [
+                512,
+                1,
+                1
+            ],
+            "resources": [
+                {
+                    "name": "_InputTexture",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "viewType": "Float2"
+                    }
+                },
+                {
+                    "name": "_FourierTexture",
+                    "access": "UAV",
+                    "type": "Texture"
+                }
+            ]
+        },
+        {
+            "name": "CSVerticalIFFT",
+            "fileName": "FFT.hlsl",
+            "entryPoint": "CSVerticalFFT",
+            "defines": [
+                {
+                    "name": "Inverse",
+                    "value": "true"
+                }
+            ],
             "NumThreads": [
                 512,
                 1,
@@ -1292,9 +1345,15 @@
             ]
         },
         {
-            "name": "CSVerticalFFT",
+            "name": "CSHorizontalIFFT",
             "fileName": "FFT.hlsl",
-            "entryPoint": "CSVerticalFFT",
+            "entryPoint": "CSHorizontalFFT",
+            "defines": [
+                {
+                    "name": "Inverse",
+                    "value": "true"
+                }
+            ],
             "NumThreads": [
                 512,
                 1,
@@ -1373,6 +1432,14 @@
             "entryPoint": "VSmain",
             "resources": [
                 {
+                    "name": "_eWaveDisplacementTexture",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "viewType": "Float2"
+                    }
+                },
+                {
                     "name": "_OceanDisplacementTextures",
                     "access": "SRV",
                     "type": "Texture",
@@ -1384,6 +1451,10 @@
             "samplers": [
                 {
                     "name": "LinearWrap"
+                },
+                {
+                    "name": "LinearClamp",
+                    "addressMode": "Clamp"
                 }
             ]
         },
@@ -1393,6 +1464,14 @@
             "type": "Pixel",
             "entryPoint": "PSOcean",
             "resources": [
+                {
+                    "name": "_eWaveDisplacementTexturePS",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "viewType": "Float2"
+                    }
+                },
                 {
                     "name": "_OceanSlopeTextures",
                     "access": "SRV",
@@ -1405,6 +1484,10 @@
             "samplers": [
                 {
                     "name": "LinearWrap"
+                },
+                {
+                    "name": "LinearClamp",
+                    "addressMode": "Clamp"
                 }
             ]
         },
@@ -1448,7 +1531,10 @@
                 {
                     "name": "_DisturbanceTexture",
                     "access": "UAV",
-                    "type": "Texture"
+                    "type": "Texture",
+                    "texture": {
+                        "viewType": "Float2"
+                    }
                 },
                 {
                     "name": "_OcclusionMap",
@@ -1470,6 +1556,60 @@
             "samplers": [
                 {
                     "name": "LinearWrap"
+                }
+            ]
+        },
+        {
+            "name": "CSeWavePropagate",
+            "fileName": "eWavePropagate.hlsl",
+            "entryPoint": "CSPropagate",
+            "resources": [
+                {
+                    "name": "_FourierDisplacementTexture",
+                    "access": "UAV",
+                    "type": "Texture"
+                }
+            ]
+        },
+        {
+            "name": "CSeWaveHorizontalIFFT",
+            "fileName": "eWaveHorizontalIFFT.hlsl",
+            "entryPoint": "CSHorizontalIFFT",
+            "NumThreads": [
+                512,
+                1,
+                1
+            ],
+            "resources": [
+                {
+                    "name": "_FourierTexture",
+                    "access": "UAV",
+                    "type": "Texture"
+                }
+            ]
+        },
+        {
+            "name": "CSeWaveVerticalIFFT",
+            "fileName": "eWaveVerticalIFFT.hlsl",
+            "entryPoint": "CSVerticalIFFT",
+            "NumThreads": [
+                512,
+                1,
+                1
+            ],
+            "resources": [
+                {
+                    "name": "_OutputTexture",
+                    "access": "UAV",
+                    "type": "Texture",
+                    "texture": {
+                        "viewType": "Float2"
+                    }
+                },
+                {
+                    "name": "_FourierTexture",
+                    "access": "SRV",
+                    "type": "Texture"
                 }
             ]
         }
@@ -1710,7 +1850,7 @@
             "resourceTexture": {
                 "name": "_FourierTextures",
                 "editorPos": [
-                    729.0,
+                    756.0,
                     -62.0
                 ],
                 "format": {
@@ -1728,10 +1868,10 @@
         },
         {
             "resourceTexture": {
-                "name": "_OceanDisplacementTexture",
+                "name": "_OceanDisplacementTextures",
                 "editorPos": [
-                    1146.0,
-                    -238.0
+                    1050.0,
+                    -222.0
                 ],
                 "transient": false,
                 "format": {
@@ -1751,7 +1891,7 @@
             "resourceTexture": {
                 "name": "_OceanSlopeTextures",
                 "editorPos": [
-                    1856.0,
+                    1346.0,
                     -94.0
                 ],
                 "format": {
@@ -1802,7 +1942,7 @@
         },
         {
             "actionComputeShader": {
-                "name": "HorizontalFFT",
+                "name": "Horizontal IFFT",
                 "editorPos": [
                     922.0,
                     -158.0
@@ -1824,7 +1964,7 @@
                     }
                 ],
                 "shader": {
-                    "name": "CSHorizontalFFT"
+                    "name": "CSHorizontalIFFT"
                 },
                 "dispatchSize": {
                     "multiply": [
@@ -1837,7 +1977,7 @@
         },
         {
             "actionComputeShader": {
-                "name": "VerticalFFT",
+                "name": "Vertical IFFT",
                 "editorPos": [
                     1125.0,
                     -158.0
@@ -1849,17 +1989,17 @@
                 "connections": [
                     {
                         "srcPin": "_SpectrumTextures",
-                        "dstNode": "HorizontalFFT",
+                        "dstNode": "Horizontal IFFT",
                         "dstPin": "_SpectrumTextures"
                     },
                     {
                         "srcPin": "_FourierTextures",
-                        "dstNode": "HorizontalFFT",
+                        "dstNode": "Horizontal IFFT",
                         "dstPin": "_FourierTextures"
                     }
                 ],
                 "shader": {
-                    "name": "CSVerticalFFT"
+                    "name": "CSVerticalIFFT"
                 },
                 "dispatchSize": {
                     "multiply": [
@@ -1874,8 +2014,8 @@
             "actionComputeShader": {
                 "name": "AssembleMaps",
                 "editorPos": [
-                    2037.0,
-                    -148.0
+                    1527.0,
+                    -158.0
                 ],
                 "linkProperties": [
                     {},
@@ -1890,7 +2030,7 @@
                     },
                     {
                         "srcPin": "_FourierTextures",
-                        "dstNode": "VerticalFFT",
+                        "dstNode": "Vertical IFFT",
                         "dstPin": "_FourierTextures"
                     },
                     {
@@ -1913,10 +2053,14 @@
             "actionDrawCall": {
                 "name": "Node",
                 "editorPos": [
-                    2370.0,
-                    2.0
+                    3205.0,
+                    -186.0
                 ],
                 "linkProperties": [
+                    {},
+                    {},
+                    {},
+                    {},
                     {},
                     {},
                     {},
@@ -1933,9 +2077,19 @@
                 ],
                 "connections": [
                     {
+                        "srcPin": "_eWaveDisplacementTexture",
+                        "dstNode": "eWave Vertical IFFT",
+                        "dstPin": "_OutputTexture"
+                    },
+                    {
                         "srcPin": "_OceanDisplacementTextures",
                         "dstNode": "AssembleMaps",
                         "dstPin": "_OceanDisplacementTextures"
+                    },
+                    {
+                        "srcPin": "_eWaveDisplacementTexturePS",
+                        "dstNode": "eWave Vertical IFFT",
+                        "dstPin": "_OutputTexture"
                     },
                     {
                         "srcPin": "_OceanSlopeTextures",
@@ -1985,8 +2139,12 @@
                     {
                         "node": "_DisturbanceTexture"
                     },
-                    {},
-                    {},
+                    {
+                        "node": "eWave Horizontal FFT"
+                    },
+                    {
+                        "node": "eWave Propagate"
+                    },
                     {}
                 ],
                 "depthTarget": {
@@ -1999,16 +2157,16 @@
             "resourceTexture": {
                 "name": "RenderTarget",
                 "editorPos": [
-                    2023.0,
-                    257.0
+                    2846.0,
+                    188.0
                 ],
                 "format": {
                     "format": "RGBA8_Unorm"
                 },
                 "size": {
                     "multiply": [
-                        1280,
-                        720,
+                        1920,
+                        1080,
                         1
                     ]
                 }
@@ -2018,16 +2176,16 @@
             "resourceTexture": {
                 "name": "DepthTarget",
                 "editorPos": [
-                    2171.0,
-                    193.0
+                    2994.0,
+                    124.0
                 ],
                 "format": {
                     "format": "D32_Float"
                 },
                 "size": {
                     "multiply": [
-                        1280,
-                        720,
+                        1920,
+                        1080,
                         1
                     ]
                 }
@@ -2037,8 +2195,8 @@
             "actionComputeShader": {
                 "name": "DrawSkybox",
                 "editorPos": [
-                    2133.0,
-                    257.0
+                    2956.0,
+                    188.0
                 ],
                 "linkProperties": [
                     {}
@@ -2055,8 +2213,8 @@
                 },
                 "dispatchSize": {
                     "multiply": [
-                        1280,
-                        720,
+                        1920,
+                        1080,
                         1
                     ]
                 }
@@ -2066,8 +2224,8 @@
             "actionComputeShader": {
                 "name": "BuildIndices",
                 "editorPos": [
-                    2101.0,
-                    129.0
+                    2924.0,
+                    60.0
                 ],
                 "linkProperties": [
                     {}
@@ -2095,8 +2253,8 @@
             "resourceBuffer": {
                 "name": "_OceanIndices",
                 "editorPos": [
-                    1932.0,
-                    145.0
+                    2755.0,
+                    76.0
                 ],
                 "transient": false,
                 "format": {
@@ -2112,8 +2270,8 @@
                 "name": "DummyBuffer",
                 "comment": "Indexed drawing requires a vertex buffer",
                 "editorPos": [
-                    2091.0,
-                    81.0
+                    2914.0,
+                    12.0
                 ],
                 "format": {
                     "type": "Float"
@@ -2124,8 +2282,8 @@
             "resourceTexture": {
                 "name": "OcclusionMap",
                 "editorPos": [
-                    1153.0,
-                    -302.0
+                    1694.0,
+                    -478.0
                 ],
                 "transient": false,
                 "visibility": "Imported",
@@ -2145,8 +2303,8 @@
             "actionComputeShader": {
                 "name": "AddDisturbance",
                 "editorPos": [
-                    1381.0,
-                    -350.0
+                    1858.0,
+                    -526.0
                 ],
                 "linkProperties": [
                     {},
@@ -2166,8 +2324,8 @@
                     },
                     {
                         "srcPin": "_OceanDisplacementTextures",
-                        "dstNode": "_OceanDisplacementTexture",
-                        "dstPin": "resource"
+                        "dstNode": "AssembleMaps",
+                        "dstPin": "_OceanDisplacementTextures"
                     }
                 ],
                 "shader": {
@@ -2187,8 +2345,8 @@
                 "name": "_DisturbanceTexture",
                 "comment": "h(x,t) and phi(x,t) in Tessendorfs literature",
                 "editorPos": [
-                    1118.0,
-                    -350.0
+                    1659.0,
+                    -526.0
                 ],
                 "transient": false,
                 "format": {
@@ -2216,11 +2374,206 @@
                 "connections": [
                     {
                         "srcPin": "Pin",
-                        "dstNode": "_OceanDisplacementTexture",
+                        "dstNode": "_OceanDisplacementTextures",
                         "dstPin": "resource"
                     }
                 ]
             }
+        },
+        {
+            "resourceTexture": {
+                "name": "FourierDisturbanceTexture",
+                "editorPos": [
+                    1927.0,
+                    -430.0
+                ],
+                "format": {
+                    "format": "RGBA32_Float"
+                },
+                "size": {
+                    "multiply": [
+                        512,
+                        512,
+                        1
+                    ]
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "eWave Horizontal FFT",
+                "editorPos": [
+                    2165.0,
+                    -526.0
+                ],
+                "linkProperties": [
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "_InputTexture",
+                        "dstNode": "AddDisturbance",
+                        "dstPin": "_DisturbanceTexture"
+                    },
+                    {
+                        "srcPin": "_FourierTexture",
+                        "dstNode": "FourierDisturbanceTexture",
+                        "dstPin": "resource"
+                    }
+                ],
+                "shader": {
+                    "name": "CSeWaveHorizontalFFT"
+                },
+                "dispatchSize": {
+                    "multiply": [
+                        1,
+                        512,
+                        1
+                    ]
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "eWave Vertical FFT",
+                "editorPos": [
+                    2359.0,
+                    -526.0
+                ],
+                "linkProperties": [
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "_InputTexture",
+                        "dstNode": "eWave Horizontal FFT",
+                        "dstPin": "_InputTexture"
+                    },
+                    {
+                        "srcPin": "_FourierTexture",
+                        "dstNode": "eWave Horizontal FFT",
+                        "dstPin": "_FourierTexture"
+                    }
+                ],
+                "shader": {
+                    "name": "CSeWaveVerticalFFT"
+                },
+                "dispatchSize": {
+                    "multiply": [
+                        1,
+                        512,
+                        1
+                    ]
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "eWave Propagate",
+                "editorPos": [
+                    2552.0,
+                    -478.0
+                ],
+                "linkProperties": [
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "_FourierDisplacementTexture",
+                        "dstNode": "eWave Vertical FFT",
+                        "dstPin": "_FourierTexture"
+                    }
+                ],
+                "shader": {
+                    "name": "CSeWavePropagate"
+                },
+                "dispatchSize": {
+                    "multiply": [
+                        512,
+                        512,
+                        1
+                    ]
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "eWave Horizontal IFFT",
+                "editorPos": [
+                    2805.0,
+                    -478.0
+                ],
+                "linkProperties": [
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "_FourierTexture",
+                        "dstNode": "eWave Propagate",
+                        "dstPin": "_FourierDisplacementTexture"
+                    }
+                ],
+                "shader": {
+                    "name": "CSeWaveHorizontalIFFT"
+                },
+                "dispatchSize": {
+                    "multiply": [
+                        1,
+                        512,
+                        1
+                    ]
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "eWave Vertical IFFT",
+                "editorPos": [
+                    2983.0,
+                    -526.0
+                ],
+                "linkProperties": [
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "_OutputTexture",
+                        "dstNode": "eWave Vertical FFT",
+                        "dstPin": "_InputTexture"
+                    },
+                    {
+                        "srcPin": "_FourierTexture",
+                        "dstNode": "eWave Horizontal IFFT",
+                        "dstPin": "_FourierTexture"
+                    }
+                ],
+                "shader": {
+                    "name": "CSeWaveVerticalIFFT"
+                },
+                "dispatchSize": {
+                    "multiply": [
+                        1,
+                        512,
+                        1
+                    ]
+                }
+            }
+        }
+    ],
+    "editorGroupNodes": [
+        {
+            "name": "Ocean Sim",
+            "position": [
+                -176.0,
+                -272.0
+            ],
+            "size": [
+                1968.0,
+                272.0
+            ]
         }
     ]
 }
