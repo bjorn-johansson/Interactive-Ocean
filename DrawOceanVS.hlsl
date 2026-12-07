@@ -67,12 +67,12 @@ VSOutput VSmain(VSInput input)
         totalDisplacement += _OceanDisplacementTextures.SampleLevel(LinearWrap, float3(uv, w), 0).xyz;
     }
 
-
-    //apply eWave
-    float eWaveSimSize = /*$(Variable:_EWaveSimSize)*/;
-    float2 uv = basePos.xz / eWaveSimSize + 0.5f;
-    totalDisplacement.y += _eWaveDisplacementTexture.SampleLevel(LinearClamp, uv, 0).x;
-
+    if(/*$(Variable:_eWave)*/)
+    {
+        float eWaveSimSize = /*$(Variable:_EWaveSimSize)*/;
+        float2 uv = basePos.xz / eWaveSimSize + 0.5f;
+        totalDisplacement.y += _eWaveDisplacementTexture.SampleLevel(LinearClamp, uv, 0).x;
+    }
     float3 worldPos = basePos + totalDisplacement;
 
     ret.position     = mul(float4(worldPos, 1.0f), /*$(Variable:ViewProjMtx)*/);

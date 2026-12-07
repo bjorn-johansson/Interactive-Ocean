@@ -3,6 +3,7 @@
 /*$(ShaderResources)*/
 
 #include "CookTorrance.hlsl"
+#include "GoodIBL/IBL.hlsli"
 
 struct PSInput // AKA VSOutput
 {
@@ -52,48 +53,6 @@ float3 FresnelWater(float cosTheta, float3 F0)
     float b = saturate(1.0f - cosTheta);
     float b2 = b * b;
     return F0 + (1.0f - F0) * (b2 * b2 * b);
-}
-
-// Karis analytical Split-Sum BRDF approximation for environment reflections
-float3 EnvBRDFApprox(float3 F0, float roughness, float NdotV)
-{
-    const float4 c0 = float4(-1.0f, -0.0275f, -0.572f, 0.022f);
-    const float4 c1 = float4( 1.0f,  0.0425f,  1.040f, -0.040f);
-    float4 r = roughness * c0 + c1;
-    float a004 = min(r.x * r.x, exp2(-9.28f * NdotV)) * r.x + r.y;
-    float2 AB = float2(-1.04f, 1.04f) * a004 + r.zw;
-    return saturate(F0 * AB.x + AB.y);
-}
-
-// ACES Filmic Tone Mapping (prevents harsh clipping on HDR GGX sun highlights)
-float3 ACESFilm(float3 x)
-{
-    return saturate((x * (2.51f * x + 0.03f)) / (x * (2.43f * x + 0.59f) + 0.14f));
-}
-
-void SampleSkyIBL(int skyboxIndex, float3 N, float3 R, out float3 diffuseEnv, out float3 specEnv0, out float3 specEnv1)
-{
-    switch (skyboxIndex)
-    {
-    default:
-    case 0: // Vasa
-        diffuseEnv = /*$(ImageCube:Skyboxes/Vasa/VasaDiffuse%s.png:RGBA8_UNorm:float4:true)*/.SampleLevel(LinearWrap, N, 0).rgb;
-        specEnv0   = /*$(ImageCube:Skyboxes/Vasa/Vasa0Specular%s.png:RGBA8_UNorm:float4:true)*/.SampleLevel(LinearWrap, R, 0).rgb;
-        specEnv1   = /*$(ImageCube:Skyboxes/Vasa/Vasa1Specular%s.png:RGBA8_UNorm:float4:true)*/.SampleLevel(LinearWrap, R, 0).rgb;
-        break;
-
-    case 1: // AshCanyon
-        diffuseEnv = /*$(ImageCube:Skyboxes/AshCanyon/AshCanyonDiffuse%s.png:RGBA8_UNorm:float4:true)*/.SampleLevel(LinearWrap, N, 0).rgb;
-        specEnv0   = /*$(ImageCube:Skyboxes/AshCanyon/AshCanyon0Specular%s.png:RGBA8_UNorm:float4:true)*/.SampleLevel(LinearWrap, R, 0).rgb;
-        specEnv1   = /*$(ImageCube:Skyboxes/AshCanyon/AshCanyon1Specular%s.png:RGBA8_UNorm:float4:true)*/.SampleLevel(LinearWrap, R, 0).rgb;
-        break;
-
-    case 2: // Marriot
-        diffuseEnv = /*$(ImageCube:Skyboxes/Marriot/MarriotDiffuse%s.png:RGBA8_UNorm:float4:true)*/.SampleLevel(LinearWrap, N, 0).rgb;
-        specEnv0   = /*$(ImageCube:Skyboxes/Marriot/Marriot0Specular%s.png:RGBA8_UNorm:float4:true)*/.SampleLevel(LinearWrap, R, 0).rgb;
-        specEnv1   = /*$(ImageCube:Skyboxes/Marriot/Marriot1Specular%s.png:RGBA8_UNorm:float4:true)*/.SampleLevel(LinearWrap, R, 0).rgb;
-        break;
-    }
 }
 
 // Procedural dual-layer wave interference caustics projected onto the refracted seabed
@@ -175,7 +134,8 @@ PSOutput PSOcean(PSInput input)
 
     // 3. Construct world-space normal and horizon-safe reflection vector
     float3 N = normalize(float3(-totalSlope.x, 1.0f, -totalSlope.y));
-    N = ApplyEWaveNormal(N, input.baseXZ);
+    if(/*$(Variable:_eWave)*/)
+        N = ApplyEWaveNormal(N, input.baseXZ);
 
     float NdotV = saturate(dot(N, V));
 
@@ -239,13 +199,21 @@ PSOutput PSOcean(PSInput input)
     float3 directSpecular = sunLight.specular * specScale * (F_water / F_cook);
 
     // 6. Sky IBL Reflection
-    float3 diffuseEnv, specEnv0, specEnv1;
-    SampleSkyIBL(/*$(Variable:Skybox)*/, float3(0.0f, 1.0f, 0.0f), R, diffuseEnv, specEnv0, specEnv1);
+    float3 envDiffuse = evalIBLDiffuse(DiffuseIBL, N, V, 0, /*$(Variable:EnvIntensity)*/);
 
-    float3 envF = EnvBRDFApprox(F0, effectiveRoughness, NdotV);
-    float3 sharpToGlossy = lerp(specEnv0, specEnv1, saturate(effectiveRoughness * 4.0f));
-    float3 reflectionColor = lerp(sharpToGlossy, diffuseEnv, saturate((effectiveRoughness - 0.25f) / 0.75f));
-    float3 skySpecular = reflectionColor * envF;
+    float2 scaleBias = EnvBRDFApprox(NdotV, effectiveRoughness);
+    float3 envF = saturate(F0 * scaleBias.x + scaleBias.y);
+
+    // Sample with horizon-clamped R (from Section 3) so steep waves never reflect the lower hemisphere
+    float mip = effectiveRoughness * 5.0f; // 6 mips -> max mip index 5
+    float3 envSpecular = sampleEnvLevel(
+        SpecularIBL,
+        LinearWrap,
+        R,
+        /*$(Variable:EnvRotationY)*/,
+        /*$(Variable:EnvIntensity)*/,
+        mip
+    ) * envF;
 
     // 7. Snell's-Law Refractive Depth, Beer-Lambert Absorption & Volume In-Scattering
     float waveHeight = input.displacement.y;
@@ -280,12 +248,12 @@ PSOutput PSOcean(PSInput input)
 
     float3 edgeAlbedo     = float3(1.0f, 0.25f, 0.10f);
     float3 seabedAlbedo   = lerp(float3(0.16f, 0.15f, 0.12f), edgeAlbedo, edgeMask);
-    float3 seabedLight    = seabedAlbedo * (diffuseEnv + sunColor * sunIntensity * 0.12f * (1.0f + caustics));
+    float3 seabedLight    = seabedAlbedo * (envDiffuse + sunColor * sunIntensity * 0.12f * (1.0f + caustics));
     float3 refractedBottom = seabedLight * transmittance;
 
     float3 deepWaterColor = lerp(/*$(Variable:_DeepWaterColor)*/, edgeAlbedo, edgeMask);
     float sunVolumeGlow   = 0.08f * sunIntensity * (0.4f + 0.6f * saturate(L_sun.y));
-    float3 volumeRadiance = deepWaterColor * (diffuseEnv * 2.5f + sunColor * sunVolumeGlow);
+    float3 volumeRadiance = deepWaterColor * (envDiffuse * 2.5f + sunColor * sunVolumeGlow);
     float3 volumeInscatter = (1.0f - transmittance) * volumeRadiance;
 
     // 8. Height-Driven Wave-Crest Subsurface Scattering (SSS)
@@ -296,25 +264,27 @@ PSOutput PSOcean(PSInput input)
 
     float3 scatterColor = /*$(Variable:_ScatterColor)*/;
     float sssStrength = float(/*$(Variable:_SSSStrength)*/);
-    float3 scatterDir = normalize(L_sun + N * 0.55f);
-    float backLight = pow(saturate(dot(V, -scatterDir)), 4.0f);
-    float rimScatter = saturate(dot(N, L_sun) * 0.5f + 0.5f) * pow(1.0f - NdotV, 2.0f);
 
-    float3 crestSSS = scatterColor * crestMask * (backLight + 0.25f * rimScatter) * sunColor * sunIntensity * sssStrength;
+    // Extract dominant light direction from L1 Spherical Harmonics (DiffuseIBL[1..3])
+    // SH L1 order in standard basis: [1] = y, [2] = z, [3] = x (verify sign/order against your SH.hlsli)
+    float3 shDir = float3(
+        dot(DiffuseIBL[3].rgb, float3(0.33f, 0.33f, 0.33f)),
+        dot(DiffuseIBL[1].rgb, float3(0.33f, 0.33f, 0.33f)),
+        dot(DiffuseIBL[2].rgb, float3(0.33f, 0.33f, 0.33f))
+    );
+    float3 L_sss = (dot(shDir, shDir) > 1e-6f) ? normalize(shDir) : L_sun;
+    float3 sssLight = envDiffuse; // (sunIntensity > 0.0f) ? (sunColor * sunIntensity) : 
+    
+    float3 scatterDir = normalize(L_sss + N * 0.55f);
+    float backLight   = pow(saturate(dot(V, -scatterDir)), 4.0f);
+    float rimScatter  = saturate(dot(N, L_sss) * 0.5f + 0.5f) * pow(1.0f - NdotV, 2.0f);
+    float3 crestSSS   = scatterColor * crestMask * (backLight + 0.25f * rimScatter) * sssLight * sssStrength;
 
     // 9. Combine Transmitted Sub-Surface Radiance + Surface Reflections
     float3 underwaterTotal = (1.0f - envF) * (refractedBottom + volumeInscatter + crestSSS);
-    float3 hdrColor = underwaterTotal + skySpecular + directSpecular;
-    float3 ldrColor = ACESFilm(hdrColor);
+    float3 hdrColor = underwaterTotal + envSpecular + directSpecular;
 
-    // 10. Exponential Distance Z-Fog (matches CSSkybox horizon _FogColor seamlessly)
-    float3 fogColor  = /*$(Variable:_FogColor)*/;
-    float fogDist    = max(0.0f, dist - float(/*$(Variable:_FogStart)*/));
-    float fogDensity = float(/*$(Variable:_FogDensity)*/);
-    float fogFactor  = saturate(1.0f - exp(-pow(fogDist * fogDensity, 2.0f)));
-    ldrColor = lerp(ldrColor, fogColor, fogFactor);
-
-    ret.colorTarget = float4(ldrColor, 1.0f);
+    ret.colorTarget = float4(hdrColor, 1.0f);
 
     return ret;
 }

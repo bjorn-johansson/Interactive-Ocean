@@ -1,0 +1,416 @@
+{
+    "$schema": "gigischema.json",
+    "version": "1.01",
+    "variables": [
+        {
+            "name": "PrefilterBaseRes",
+            "type": "Uint2",
+            "dflt": "256,128"
+        },
+        {
+            "name": "PrefilterMipCount",
+            "comment": "Equal to the number of mips in the prefilter texture, as well as the number of prefilter dispatches.",
+            "type": "Uint",
+            "Const": true,
+            "dflt": "6"
+        },
+        {
+            "name": "EnvRotationY",
+            "comment": "Rotation of the IBL environment in radians.",
+            "type": "Float",
+            "dflt": "0",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "6.2831853"
+            }
+        }
+    ],
+    "shaders": [
+        {
+            "name": "EnvPrefilterSpecular",
+            "fileName": "EnvPrefilterSpecular.hlsl",
+            "resources": [
+                {
+                    "name": "EnvTexture",
+                    "access": "SRV",
+                    "type": "Texture"
+                },
+                {
+                    "name": "PrefilteredEnv",
+                    "access": "UAV",
+                    "type": "Texture"
+                }
+            ],
+            "samplers": [
+                {
+                    "name": "EnvSampler"
+                }
+            ]
+        },
+        {
+            "name": "EnvProjectSH",
+            "fileName": "EnvProjectSH.hlsl",
+            "NumThreads": [
+                1,
+                1,
+                1
+            ],
+            "resources": [
+                {
+                    "name": "EnvTexture",
+                    "access": "SRV",
+                    "type": "Texture"
+                },
+                {
+                    "name": "SHBuffer",
+                    "access": "UAV",
+                    "type": "Buffer",
+                    "buffer": {
+                        "type": "Float4"
+                    }
+                }
+            ],
+            "samplers": [
+                {
+                    "name": "EnvSampler"
+                }
+            ]
+        }
+    ],
+    "fileCopies": [
+        {
+            "fileName": "IBL.hlsli",
+            "type": "Shader"
+        },
+        {
+            "fileName": "SH.hlsli",
+            "type": "Shader"
+        }
+    ],
+    "nodes": [
+        {
+            "resourceTexture": {
+                "name": "EnvTexture",
+                "comment": "Env input, with full set of mips",
+                "editorPos": [
+                    -2053.0,
+                    722.0
+                ],
+                "transient": false,
+                "visibility": "Imported",
+                "format": {
+                    "format": "RGBA32_Float"
+                },
+                "numMips": 0,
+                "importedResourceSettings": {
+                    "makeMips": true
+                }
+            }
+        },
+        {
+            "resourceTexture": {
+                "name": "PrefilteredEnv",
+                "comment": "Prefiltered Env output for specular",
+                "editorPos": [
+                    -2047.0,
+                    850.0
+                ],
+                "transient": false,
+                "visibility": "Imported",
+                "format": {
+                    "format": "RGBA32_Float"
+                },
+                "size": {
+                    "variable": {
+                        "name": "PrefilterBaseRes"
+                    }
+                },
+                "numMips": 6,
+                "importedResourceSettings": {
+                    "fileIsSRGB": false
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "EnvPrefilterSpecular_Mip0",
+                "editorPos": [
+                    -1822.0,
+                    831.0
+                ],
+                "linkProperties": [
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "EnvTexture",
+                        "dstNode": "EnvTexture",
+                        "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "PrefilteredEnv",
+                        "dstNode": "PrefilteredEnv",
+                        "dstPin": "resource"
+                    }
+                ],
+                "shader": {
+                    "name": "EnvPrefilterSpecular"
+                },
+                "dispatchSize": {
+                    "node": {
+                        "name": "PrefilteredEnv"
+                    }
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "EnvPrefilterSpecular_Mip1",
+                "editorPos": [
+                    -1630.0,
+                    831.0
+                ],
+                "linkProperties": [
+                    {},
+                    {
+                        "UAVMipIndex": 1
+                    }
+                ],
+                "connections": [
+                    {
+                        "srcPin": "EnvTexture",
+                        "dstNode": "EnvPrefilterSpecular_Mip0",
+                        "dstPin": "EnvTexture"
+                    },
+                    {
+                        "srcPin": "PrefilteredEnv",
+                        "dstNode": "EnvPrefilterSpecular_Mip0",
+                        "dstPin": "PrefilteredEnv"
+                    }
+                ],
+                "shader": {
+                    "name": "EnvPrefilterSpecular"
+                },
+                "dispatchSize": {
+                    "node": {
+                        "name": "PrefilteredEnv"
+                    },
+                    "divide": [
+                        2,
+                        2,
+                        1
+                    ]
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "EnvPrefilterSpecular_Mip2",
+                "editorPos": [
+                    -1438.0,
+                    831.0
+                ],
+                "linkProperties": [
+                    {},
+                    {
+                        "UAVMipIndex": 2
+                    }
+                ],
+                "connections": [
+                    {
+                        "srcPin": "EnvTexture",
+                        "dstNode": "EnvPrefilterSpecular_Mip1",
+                        "dstPin": "EnvTexture"
+                    },
+                    {
+                        "srcPin": "PrefilteredEnv",
+                        "dstNode": "EnvPrefilterSpecular_Mip1",
+                        "dstPin": "PrefilteredEnv"
+                    }
+                ],
+                "shader": {
+                    "name": "EnvPrefilterSpecular"
+                },
+                "dispatchSize": {
+                    "node": {
+                        "name": "PrefilteredEnv"
+                    },
+                    "divide": [
+                        4,
+                        4,
+                        1
+                    ]
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "EnvPrefilterSpecular_Mip3",
+                "editorPos": [
+                    -1246.0,
+                    831.0
+                ],
+                "linkProperties": [
+                    {},
+                    {
+                        "UAVMipIndex": 3
+                    }
+                ],
+                "connections": [
+                    {
+                        "srcPin": "EnvTexture",
+                        "dstNode": "EnvPrefilterSpecular_Mip2",
+                        "dstPin": "EnvTexture"
+                    },
+                    {
+                        "srcPin": "PrefilteredEnv",
+                        "dstNode": "EnvPrefilterSpecular_Mip2",
+                        "dstPin": "PrefilteredEnv"
+                    }
+                ],
+                "shader": {
+                    "name": "EnvPrefilterSpecular"
+                },
+                "dispatchSize": {
+                    "node": {
+                        "name": "PrefilteredEnv"
+                    },
+                    "divide": [
+                        8,
+                        8,
+                        1
+                    ]
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "EnvPrefilterSpecular_Mip4",
+                "editorPos": [
+                    -1054.0,
+                    831.0
+                ],
+                "linkProperties": [
+                    {},
+                    {
+                        "UAVMipIndex": 4
+                    }
+                ],
+                "connections": [
+                    {
+                        "srcPin": "EnvTexture",
+                        "dstNode": "EnvPrefilterSpecular_Mip3",
+                        "dstPin": "EnvTexture"
+                    },
+                    {
+                        "srcPin": "PrefilteredEnv",
+                        "dstNode": "EnvPrefilterSpecular_Mip3",
+                        "dstPin": "PrefilteredEnv"
+                    }
+                ],
+                "shader": {
+                    "name": "EnvPrefilterSpecular"
+                },
+                "dispatchSize": {
+                    "node": {
+                        "name": "PrefilteredEnv"
+                    },
+                    "divide": [
+                        16,
+                        16,
+                        1
+                    ]
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "EnvPrefilterSpecular_Mip5",
+                "editorPos": [
+                    -862.0,
+                    831.0
+                ],
+                "linkProperties": [
+                    {},
+                    {
+                        "UAVMipIndex": 5
+                    }
+                ],
+                "connections": [
+                    {
+                        "srcPin": "EnvTexture",
+                        "dstNode": "EnvPrefilterSpecular_Mip4",
+                        "dstPin": "EnvTexture"
+                    },
+                    {
+                        "srcPin": "PrefilteredEnv",
+                        "dstNode": "EnvPrefilterSpecular_Mip4",
+                        "dstPin": "PrefilteredEnv"
+                    }
+                ],
+                "shader": {
+                    "name": "EnvPrefilterSpecular"
+                },
+                "dispatchSize": {
+                    "node": {
+                        "name": "PrefilteredEnv"
+                    },
+                    "divide": [
+                        32,
+                        32,
+                        1
+                    ]
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "EnvProjectSH",
+                "editorPos": [
+                    -644.0,
+                    895.0
+                ],
+                "linkProperties": [
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "EnvTexture",
+                        "dstNode": "EnvPrefilterSpecular_Mip5",
+                        "dstPin": "EnvTexture"
+                    },
+                    {
+                        "srcPin": "SHBuffer",
+                        "dstNode": "SHBuffer",
+                        "dstPin": "resource"
+                    }
+                ],
+                "shader": {
+                    "name": "EnvProjectSH"
+                }
+            }
+        },
+        {
+            "resourceBuffer": {
+                "name": "SHBuffer",
+                "comment": "SH output for diffuse",
+                "editorPos": [
+                    -2037.0,
+                    914.0
+                ],
+                "transient": false,
+                "visibility": "Exported",
+                "format": {
+                    "type": "Float4"
+                },
+                "count": {
+                    "multiply": 9
+                }
+            }
+        }
+    ]
+}

@@ -30,7 +30,7 @@ float QuantizedDispersion(float kMag)
 {
 	if (all(DTid.xy == uint2(0, 0)))
 	{
-		_FourierDisplacementTexture[DTid.xy] = float4(0f,0f,0f,0f);
+		_FourierDisplacementTexture[DTid.xy] = float4(0.f,0.f,0.f,0.f);
 		return;
 	}
         
@@ -61,8 +61,8 @@ float QuantizedDispersion(float kMag)
 	//float2 kNorm = k / kMag;
 	//float2 minusI_h2 = float2(h2.y, -h2.x);
 
-	float2 dxTilde = choppiness * kNorm.x * minusI_h2;
-	float2 dzTilde = choppiness * kNorm.y * minusI_h2;
+	//float2 dxTilde = choppiness * kNorm.x * minusI_h2;
+	//float2 dzTilde = choppiness * kNorm.y * minusI_h2;
 	_FourierDisplacementTexture[DTid.xy] = float4(h2,v2);
 }
 

@@ -1,7 +1,20 @@
 {
     "$schema": "gigischema.json",
+    "name": "InteractiveOcean",
     "version": "1.01",
     "variables": [
+        {
+            "name": "RenderTargetResolution",
+            "type": "Int3",
+            "dflt": "1920,1080,1",
+            "visibility": "User"
+        },
+        {
+            "name": "_eWave",
+            "type": "Bool",
+            "dflt": "false",
+            "visibility": "User"
+        },
         {
             "name": "_UseLayer1",
             "comment": "enable/disable the layer. They are still computed under the hood.",
@@ -34,7 +47,7 @@
             "name": "_WorldPatchSizeSide",
             "comment": "Size of the ocean geometry patch in worldspace. A value of 100 = 100x100 meters.",
             "type": "Uint",
-            "dflt": "100",
+            "dflt": "2500",
             "visibility": "User",
             "onUserChange": {
                 "name": "ReinitializeOcean"
@@ -89,7 +102,7 @@
             "name": "_Depth",
             "comment": "depth of the ocean",
             "type": "Float",
-            "dflt": "20.0",
+            "dflt": "4",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -104,9 +117,9 @@
             "dflt": "1",
             "visibility": "User",
             "UISettings": {
-                "UIHint": "Angle",
+                "UIHint": "Slider",
                 "min": "0",
-                "max": "2"
+                "max": "6.2832"
             },
             "UIGroup": "LayerParameters1"
         },
@@ -114,12 +127,12 @@
             "name": "Angle2",
             "comment": "Wave propagation angle in radians (0 for head-on waves)",
             "type": "Float",
-            "dflt": "1",
+            "dflt": "0.35",
             "visibility": "User",
             "UISettings": {
-                "UIHint": "Angle",
+                "UIHint": "Slider",
                 "min": "0",
-                "max": "2"
+                "max": "6.2832"
             },
             "UIGroup": "LayerParameters2"
         },
@@ -127,12 +140,12 @@
             "name": "Angle3",
             "comment": "Wave propagation angle in radians (0 for head-on waves)",
             "type": "Float",
-            "dflt": "1",
+            "dflt": "0",
             "visibility": "User",
             "UISettings": {
-                "UIHint": "Angle",
+                "UIHint": "Slider",
                 "min": "0",
-                "max": "2"
+                "max": "6.2832"
             },
             "UIGroup": "LayerParameters3"
         },
@@ -140,12 +153,12 @@
             "name": "Angle4",
             "comment": "Wave propagation angle in radians (0 for head-on waves)",
             "type": "Float",
-            "dflt": "1",
+            "dflt": "0.7",
             "visibility": "User",
             "UISettings": {
-                "UIHint": "Angle",
+                "UIHint": "Slider",
                 "min": "0",
-                "max": "2"
+                "max": "6.2832"
             },
             "UIGroup": "LayerParameters4"
         },
@@ -153,7 +166,7 @@
             "name": "SpreadBlend1",
             "comment": "Blending factor for directional spreading (0 to 1 range)",
             "type": "Float",
-            "dflt": "0.5",
+            "dflt": "0.995",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -166,7 +179,7 @@
             "name": "SpreadBlend2",
             "comment": "Blending factor for directional spreading (0 to 1 range)",
             "type": "Float",
-            "dflt": "0.5",
+            "dflt": "0.99",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -179,7 +192,7 @@
             "name": "SpreadBlend3",
             "comment": "Blending factor for directional spreading (0 to 1 range)",
             "type": "Float",
-            "dflt": "0.5",
+            "dflt": "0.9",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -192,7 +205,7 @@
             "name": "SpreadBlend4",
             "comment": "Blending factor for directional spreading (0 to 1 range)",
             "type": "Float",
-            "dflt": "0.5",
+            "dflt": "0.69",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -205,7 +218,7 @@
             "name": "Swell1",
             "comment": "Swell contribution (0 to 1 range, 0 = pure wind sea, 1 = pure swell)",
             "type": "Float",
-            "dflt": "0.5",
+            "dflt": "1",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -218,7 +231,7 @@
             "name": "Swell2",
             "comment": "Swell contribution (0 to 1 range, 0 = pure wind sea, 1 = pure swell)",
             "type": "Float",
-            "dflt": "0.5",
+            "dflt": "1",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -231,7 +244,7 @@
             "name": "Swell3",
             "comment": "Swell contribution (0 to 1 range, 0 = pure wind sea, 1 = pure swell)",
             "type": "Float",
-            "dflt": "0.5",
+            "dflt": "0",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -244,7 +257,7 @@
             "name": "Swell4",
             "comment": "Swell contribution (0 to 1 range, 0 = pure wind sea, 1 = pure swell)",
             "type": "Float",
-            "dflt": "0.5",
+            "dflt": "0",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -418,7 +431,7 @@
             "name": "FadeSmallWaves2",
             "comment": "Short wave fade factor (0 to 1)",
             "type": "Float",
-            "dflt": "0.5",
+            "dflt": "0.13",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -431,20 +444,20 @@
             "name": "FadeSmallWaves3",
             "comment": "Shortwave fade factor (0 to 1)",
             "type": "Float",
-            "dflt": "0.5",
+            "dflt": "0.1",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
                 "min": "0",
                 "max": "10"
             },
-            "UIGroup": "LayerParameters4"
+            "UIGroup": "LayerParameters3"
         },
         {
             "name": "FadeSmallWaves4",
             "comment": "Shortwave fade factor (0 to 1)",
             "type": "Float",
-            "dflt": "0.5",
+            "dflt": "0",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -493,7 +506,7 @@
             "name": "Fetch1",
             "comment": "Distance in m over which the wind has affected the ocean surface (very intuitive, i know). Makes waves bigger, more oceany",
             "type": "Float",
-            "dflt": "1000",
+            "dflt": "100000",
             "visibility": "User",
             "onUserChange": {
                 "name": "ReinitializeOcean"
@@ -501,7 +514,7 @@
             "UISettings": {
                 "UIHint": "Slider",
                 "min": "0.1",
-                "max": "200000"
+                "max": "500000"
             },
             "UIGroup": "LayerParameters1"
         },
@@ -509,7 +522,7 @@
             "name": "Fetch2",
             "comment": "Distance in m over which the wind has affected the ocean surface (very intuitive, i know). Makes waves bigger, more oceany",
             "type": "Float",
-            "dflt": "1000",
+            "dflt": "75000",
             "visibility": "User",
             "onUserChange": {
                 "name": "ReinitializeOcean"
@@ -517,7 +530,7 @@
             "UISettings": {
                 "UIHint": "Slider",
                 "min": "0.1",
-                "max": "200000"
+                "max": "500000"
             },
             "UIGroup": "LayerParameters2"
         },
@@ -525,7 +538,7 @@
             "name": "Fetch3",
             "comment": "Distance in m over which the wind has affected the ocean surface (very intuitive, i know). Makes waves bigger, more oceany",
             "type": "Float",
-            "dflt": "1000",
+            "dflt": "10000",
             "visibility": "User",
             "onUserChange": {
                 "name": "ReinitializeOcean"
@@ -533,7 +546,7 @@
             "UISettings": {
                 "UIHint": "Slider",
                 "min": "0.1",
-                "max": "200000"
+                "max": "500000"
             },
             "UIGroup": "LayerParameters3"
         },
@@ -549,15 +562,15 @@
             "UISettings": {
                 "UIHint": "Slider",
                 "min": "0.1",
-                "max": "200000"
+                "max": "500000"
             },
             "UIGroup": "LayerParameters4"
         },
         {
             "name": "WindSpeed1",
-            "comment": "Higher wind speed means faster waves. m/s",
+            "comment": "Higher wind speed means bigger waves. m/s",
             "type": "Float",
-            "dflt": "1000",
+            "dflt": "3.5",
             "visibility": "User",
             "onUserChange": {
                 "name": "ReinitializeOcean"
@@ -565,15 +578,15 @@
             "UISettings": {
                 "UIHint": "Slider",
                 "min": "0.1",
-                "max": "40"
+                "max": "20"
             },
             "UIGroup": "LayerParameters1"
         },
         {
             "name": "WindSpeed2",
-            "comment": "Higher wind speed means faster waves. m/s",
+            "comment": "Higher wind speed means bigger waves. m/s",
             "type": "Float",
-            "dflt": "1000",
+            "dflt": "3",
             "visibility": "User",
             "onUserChange": {
                 "name": "ReinitializeOcean"
@@ -581,15 +594,15 @@
             "UISettings": {
                 "UIHint": "Slider",
                 "min": "0.1",
-                "max": "40"
+                "max": "20"
             },
             "UIGroup": "LayerParameters2"
         },
         {
             "name": "WindSpeed3",
-            "comment": "Higher wind speed means faster waves. m/s",
+            "comment": "Higher wind speed means bigger waves. m/s",
             "type": "Float",
-            "dflt": "1000",
+            "dflt": "3",
             "visibility": "User",
             "onUserChange": {
                 "name": "ReinitializeOcean"
@@ -597,15 +610,15 @@
             "UISettings": {
                 "UIHint": "Slider",
                 "min": "0.1",
-                "max": "40"
+                "max": "20"
             },
             "UIGroup": "LayerParameters3"
         },
         {
             "name": "WindSpeed4",
-            "comment": "Higher wind speed means faster waves. m/s",
+            "comment": "Higher wind speed means bigger waves. m/s",
             "type": "Float",
-            "dflt": "1000",
+            "dflt": "1",
             "visibility": "User",
             "onUserChange": {
                 "name": "ReinitializeOcean"
@@ -613,7 +626,7 @@
             "UISettings": {
                 "UIHint": "Slider",
                 "min": "0.1",
-                "max": "40"
+                "max": "20"
             },
             "UIGroup": "LayerParameters4"
         },
@@ -653,13 +666,6 @@
             "name": "MouseStateLastFrame",
             "type": "Float4",
             "dflt": "0.0f, 0.0f, 0.0f, 0.0f",
-            "visibility": "Host",
-            "transient": true
-        },
-        {
-            "name": "iResolution",
-            "type": "Float3",
-            "dflt": "0.0f, 0.0f, 0.0f",
             "visibility": "Host",
             "transient": true
         },
@@ -862,7 +868,7 @@
         {
             "name": "Skybox",
             "type": "Uint",
-            "dflt": "0",
+            "dflt": "1",
             "visibility": "User",
             "UISettings": {
                 "min": "0",
@@ -873,7 +879,7 @@
             "name": "SimulationSizeInMeters1",
             "comment": "Side of the simulation size. Should not be bigger than the WS size of the geometry it's applied to as its a waste of detail. Tiling is derived from this.",
             "type": "Uint",
-            "dflt": "50",
+            "dflt": "277",
             "visibility": "User",
             "onUserChange": {
                 "name": "ReinitializeOcean"
@@ -889,7 +895,7 @@
             "name": "SimulationSizeInMeters2",
             "comment": "Side of the simulation size. Should not be bigger than the WS size of the geometry it's applied to as its a waste of detail. Tiling is derived from this.",
             "type": "Uint",
-            "dflt": "50",
+            "dflt": "133",
             "visibility": "User",
             "onUserChange": {
                 "name": "ReinitializeOcean"
@@ -905,7 +911,7 @@
             "name": "SimulationSizeInMeters3",
             "comment": "Side of the simulation size. Should not be bigger than the WS size of the geometry it's applied to as its a waste of detail. Tiling is derived from this.",
             "type": "Uint",
-            "dflt": "50",
+            "dflt": "25",
             "visibility": "User",
             "onUserChange": {
                 "name": "ReinitializeOcean"
@@ -921,7 +927,7 @@
             "name": "SimulationSizeInMeters4",
             "comment": "Side of the simulation size. Should not be bigger than the WS size of the geometry it's applied to as its a waste of detail. Tiling is derived from this.",
             "type": "Uint",
-            "dflt": "50",
+            "dflt": "11",
             "visibility": "User",
             "onUserChange": {
                 "name": "ReinitializeOcean"
@@ -973,7 +979,7 @@
         {
             "name": "_SunElevation",
             "type": "Float",
-            "dflt": "-5",
+            "dflt": "2",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -1030,24 +1036,24 @@
         {
             "name": "_SSSHeightMin",
             "type": "Float",
-            "dflt": "0",
+            "dflt": "-2",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
-                "min": "0",
-                "max": "2"
+                "min": "-10",
+                "max": "10"
             },
             "UIGroup": "WaterMaterial"
         },
         {
             "name": "_SSSHeightMax",
             "type": "Float",
-            "dflt": "0",
+            "dflt": "2",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
-                "min": "0",
-                "max": "2"
+                "min": "-10",
+                "max": "10"
             },
             "UIGroup": "WaterMaterial"
         },
@@ -1076,19 +1082,32 @@
         {
             "name": "_FogDensity",
             "type": "Float",
-            "dflt": "0.0025",
+            "dflt": "0.025",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
-                "min": "0",
-                "max": "0.01"
+                "min": "0.01",
+                "max": "0.25"
             },
             "UIGroup": "Fog"
         },
         {
             "name": "_FogStart",
             "type": "Float",
-            "dflt": "25",
+            "dflt": "250",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "1000"
+            },
+            "UIGroup": "Fog"
+        },
+        {
+            "name": "_HorizonFogPower",
+            "comment": "Sharpness of skybox horizon blend",
+            "type": "Float",
+            "dflt": "10",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -1098,23 +1117,10 @@
             "UIGroup": "Fog"
         },
         {
-            "name": "_HorizonFogPower",
-            "comment": "Sharpness of skybox horizon blend",
-            "type": "Float",
-            "dflt": "6",
-            "visibility": "User",
-            "UISettings": {
-                "UIHint": "Slider",
-                "min": "0",
-                "max": "10"
-            },
-            "UIGroup": "Fog"
-        },
-        {
             "name": "_MoireFilterStartDist",
             "comment": "fades out waves at this distance in meters (to avoid noise in the distance)",
             "type": "Float",
-            "dflt": "25",
+            "dflt": "17",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -1127,12 +1133,12 @@
             "name": "_MoireFilterSoftness",
             "comment": "Width of the fade-out zone",
             "type": "Float",
-            "dflt": "1",
+            "dflt": "2.5",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
                 "min": "0.1",
-                "max": "2.5"
+                "max": "5"
             },
             "UIGroup": "WaterMaterial"
         },
@@ -1144,7 +1150,7 @@
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
-                "min": "10",
+                "min": "0",
                 "max": "512"
             },
             "UIGroup": "eWave"
@@ -1161,6 +1167,55 @@
                 "max": "1"
             },
             "UIGroup": "eWave"
+        },
+        {
+            "name": "EnvRotationY",
+            "comment": "Rotation of the IBL environment in radians.",
+            "type": "Float",
+            "dflt": "0",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "6.2831853"
+            },
+            "UIGroup": "IBL"
+        },
+        {
+            "name": "EnvIntensity",
+            "type": "Float",
+            "dflt": "1",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "2"
+            },
+            "UIGroup": "IBL"
+        },
+        {
+            "name": "Exposure",
+            "type": "Float",
+            "dflt": "1",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "5"
+            },
+            "UIGroup": "PostProcessing"
+        },
+        {
+            "name": "ExposureEV",
+            "type": "Float",
+            "dflt": "0",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "-5",
+                "max": "5"
+            },
+            "UIGroup": "PostProcessing"
         }
     ],
     "shaders": [
@@ -1479,6 +1534,19 @@
                     "texture": {
                         "dimension": "Texture3D"
                     }
+                },
+                {
+                    "name": "SpecularIBL",
+                    "access": "SRV",
+                    "type": "Texture"
+                },
+                {
+                    "name": "DiffuseIBL",
+                    "access": "SRV",
+                    "type": "Buffer",
+                    "buffer": {
+                        "type": "Float4"
+                    }
                 }
             ],
             "samplers": [
@@ -1500,9 +1568,17 @@
                     "name": "_RenderTarget",
                     "access": "UAV",
                     "type": "Texture"
+                },
+                {
+                    "name": "EnvTexture",
+                    "access": "SRV",
+                    "type": "Texture"
                 }
             ],
             "samplers": [
+                {
+                    "name": "EnvSampler"
+                },
                 {
                     "name": "LinearWrap"
                 }
@@ -1612,6 +1688,40 @@
                     "type": "Texture"
                 }
             ]
+        },
+        {
+            "name": "PostProcessing",
+            "fileName": "PostProcessing.hlsl",
+            "resources": [
+                {
+                    "name": "DepthTarget",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "viewType": "Float"
+                    }
+                },
+                {
+                    "name": "RenderTarget",
+                    "access": "SRV",
+                    "type": "Texture"
+                },
+                {
+                    "name": "DisplayTarget",
+                    "access": "UAV",
+                    "type": "Texture"
+                },
+                {
+                    "name": "SpecularIBL",
+                    "access": "SRV",
+                    "type": "Texture"
+                }
+            ],
+            "samplers": [
+                {
+                    "name": "LinearWrap"
+                }
+            ]
         }
     ],
     "structs": [
@@ -1695,6 +1805,14 @@
         },
         {
             "fileName": "CookTorrance.hlsl",
+            "type": "Shader"
+        },
+        {
+            "fileName": "GoodIBL/IBL.hlsli",
+            "type": "Shader"
+        },
+        {
+            "fileName": "GoodIBL/SH.hlsli",
             "type": "Shader"
         }
     ],
@@ -2073,6 +2191,8 @@
                     {},
                     {},
                     {},
+                    {},
+                    {},
                     {}
                 ],
                 "connections": [
@@ -2095,6 +2215,16 @@
                         "srcPin": "_OceanSlopeTextures",
                         "dstNode": "AssembleMaps",
                         "dstPin": "_OceanSlopeTextures"
+                    },
+                    {
+                        "srcPin": "SpecularIBL",
+                        "dstNode": "Node 2",
+                        "dstPin": "Pin"
+                    },
+                    {
+                        "srcPin": "DiffuseIBL",
+                        "dstNode": "Node 3",
+                        "dstPin": "Pin"
                     }
                 ],
                 "vertexShader": {
@@ -2157,18 +2287,16 @@
             "resourceTexture": {
                 "name": "RenderTarget",
                 "editorPos": [
-                    2846.0,
-                    188.0
+                    2807.0,
+                    178.0
                 ],
                 "format": {
-                    "format": "RGBA8_Unorm"
+                    "format": "RGBA32_Float"
                 },
                 "size": {
-                    "multiply": [
-                        1920,
-                        1080,
-                        1
-                    ]
+                    "variable": {
+                        "name": "RenderTargetResolution"
+                    }
                 }
             }
         },
@@ -2176,18 +2304,16 @@
             "resourceTexture": {
                 "name": "DepthTarget",
                 "editorPos": [
-                    2994.0,
-                    124.0
+                    2987.0,
+                    130.0
                 ],
                 "format": {
                     "format": "D32_Float"
                 },
                 "size": {
-                    "multiply": [
-                        1920,
-                        1080,
-                        1
-                    ]
+                    "variable": {
+                        "name": "RenderTargetResolution"
+                    }
                 }
             }
         },
@@ -2195,10 +2321,11 @@
             "actionComputeShader": {
                 "name": "DrawSkybox",
                 "editorPos": [
-                    2956.0,
-                    188.0
+                    2943.0,
+                    175.0
                 ],
                 "linkProperties": [
+                    {},
                     {}
                 ],
                 "connections": [
@@ -2206,17 +2333,20 @@
                         "srcPin": "_RenderTarget",
                         "dstNode": "RenderTarget",
                         "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "EnvTexture",
+                        "dstNode": "GoodIBL",
+                        "dstPin": "EnvTexture"
                     }
                 ],
                 "shader": {
                     "name": "CSSkybox"
                 },
                 "dispatchSize": {
-                    "multiply": [
-                        1920,
-                        1080,
-                        1
-                    ]
+                    "variable": {
+                        "name": "RenderTargetResolution"
+                    }
                 }
             }
         },
@@ -2224,8 +2354,8 @@
             "actionComputeShader": {
                 "name": "BuildIndices",
                 "editorPos": [
-                    2924.0,
-                    60.0
+                    2925.0,
+                    66.0
                 ],
                 "linkProperties": [
                     {}
@@ -2282,7 +2412,7 @@
             "resourceTexture": {
                 "name": "OcclusionMap",
                 "editorPos": [
-                    1694.0,
+                    1681.0,
                     -478.0
                 ],
                 "transient": false,
@@ -2296,6 +2426,15 @@
                         512,
                         1
                     ]
+                },
+                "importedResourceSettings": {
+                    "fileName": "Textures/mask.png",
+                    "size": [
+                        512,
+                        512,
+                        1
+                    ],
+                    "format": "R8_Unorm"
                 }
             }
         },
@@ -2306,6 +2445,10 @@
                     1858.0,
                     -526.0
                 ],
+                "condition": {
+                    "variable1": "_eWave",
+                    "comparison": "IsTrue"
+                },
                 "linkProperties": [
                     {},
                     {},
@@ -2406,6 +2549,10 @@
                     2165.0,
                     -526.0
                 ],
+                "condition": {
+                    "variable1": "_eWave",
+                    "comparison": "IsTrue"
+                },
                 "linkProperties": [
                     {},
                     {}
@@ -2441,6 +2588,10 @@
                     2359.0,
                     -526.0
                 ],
+                "condition": {
+                    "variable1": "_eWave",
+                    "comparison": "IsTrue"
+                },
                 "linkProperties": [
                     {},
                     {}
@@ -2476,6 +2627,10 @@
                     2552.0,
                     -478.0
                 ],
+                "condition": {
+                    "variable1": "_eWave",
+                    "comparison": "IsTrue"
+                },
                 "linkProperties": [
                     {}
                 ],
@@ -2505,6 +2660,10 @@
                     2805.0,
                     -478.0
                 ],
+                "condition": {
+                    "variable1": "_eWave",
+                    "comparison": "IsTrue"
+                },
                 "linkProperties": [
                     {}
                 ],
@@ -2534,6 +2693,10 @@
                     2983.0,
                     -526.0
                 ],
+                "condition": {
+                    "variable1": "_eWave",
+                    "comparison": "IsTrue"
+                },
                 "linkProperties": [
                     {},
                     {}
@@ -2561,8 +2724,239 @@
                     ]
                 }
             }
+        },
+        {
+            "actionSubGraph": {
+                "name": "GoodIBL",
+                "editorPos": [
+                    2508.0,
+                    191.0
+                ],
+                "linkProperties": [
+                    {},
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "EnvTexture",
+                        "dstNode": "EnvTexture",
+                        "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "PrefilteredEnv",
+                        "dstNode": "PrefilteredEnv",
+                        "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "SHBuffer"
+                    }
+                ],
+                "fileName": "GoodIBL/GoodIBL.gg",
+                "subGraphData": {
+                    "importedResources": [
+                        "EnvTexture",
+                        "PrefilteredEnv"
+                    ],
+                    "exportedResources": [
+                        "SHBuffer"
+                    ],
+                    "variables": [
+                        {
+                            "name": "PrefilterBaseRes"
+                        },
+                        {
+                            "name": "PrefilterMipCount"
+                        },
+                        {
+                            "name": "EnvRotationY",
+                            "visibility": "User"
+                        }
+                    ]
+                },
+                "variableSettings": [
+                    {
+                        "name": "PrefilterBaseRes",
+                        "replaceWithValue": "256,128"
+                    },
+                    {
+                        "name": "PrefilterMipCount",
+                        "replaceWithValue": "6"
+                    },
+                    {
+                        "name": "EnvRotationY",
+                        "replaceWithStr": "EnvRotationY"
+                    }
+                ]
+            }
+        },
+        {
+            "resourceTexture": {
+                "name": "EnvTexture",
+                "editorPos": [
+                    2379.0,
+                    191.0
+                ],
+                "visibility": "Imported",
+                "format": {
+                    "format": "RGBA32_Float"
+                },
+                "importedResourceSettings": {
+                    "fileName": "Skyboxes/qwantani_night_puresky_4k.exr",
+                    "fileIsSRGB": false,
+                    "makeMips": true,
+                    "size": [
+                        4096,
+                        4096,
+                        1
+                    ],
+                    "format": "RGBA32_Float"
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "PostProcessing",
+                "editorPos": [
+                    3681.0,
+                    2.0
+                ],
+                "linkProperties": [
+                    {},
+                    {},
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "DepthTarget",
+                        "dstNode": "Node",
+                        "dstPin": "depthTarget"
+                    },
+                    {
+                        "srcPin": "RenderTarget",
+                        "dstNode": "Node",
+                        "dstPin": "colorTarget0"
+                    },
+                    {
+                        "srcPin": "DisplayTarget",
+                        "dstNode": "DisplayTarget",
+                        "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "SpecularIBL",
+                        "dstNode": "Node 4",
+                        "dstPin": "Pin"
+                    }
+                ],
+                "shader": {
+                    "name": "PostProcessing"
+                },
+                "dispatchSize": {
+                    "node": {
+                        "name": "RenderTarget"
+                    }
+                }
+            }
+        },
+        {
+            "reroute": {
+                "name": "Node 2",
+                "editorPos": [
+                    2715.0,
+                    -91.0
+                ],
+                "linkProperties": [
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "Pin",
+                        "dstNode": "GoodIBL",
+                        "dstPin": "PrefilteredEnv"
+                    }
+                ]
+            }
+        },
+        {
+            "reroute": {
+                "name": "Node 3",
+                "editorPos": [
+                    2757.0,
+                    -75.0
+                ],
+                "linkProperties": [
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "Pin",
+                        "dstNode": "GoodIBL",
+                        "dstPin": "SHBuffer"
+                    }
+                ]
+            }
+        },
+        {
+            "resourceTexture": {
+                "name": "DisplayTarget",
+                "editorPos": [
+                    3524.0,
+                    66.0
+                ],
+                "format": {
+                    "format": "RGBA8_Unorm"
+                },
+                "size": {
+                    "variable": {
+                        "name": "RenderTargetResolution"
+                    }
+                }
+            }
+        },
+        {
+            "reroute": {
+                "name": "Node 4",
+                "editorPos": [
+                    3531.0,
+                    229.0
+                ],
+                "linkProperties": [
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "Pin",
+                        "dstNode": "GoodIBL",
+                        "dstPin": "PrefilteredEnv"
+                    }
+                ]
+            }
+        },
+        {
+            "resourceTexture": {
+                "name": "PrefilteredEnv",
+                "editorPos": [
+                    2337.0,
+                    242.0
+                ],
+                "format": {
+                    "format": "RGBA32_Float"
+                },
+                "size": {
+                    "multiply": [
+                        256,
+                        128,
+                        1
+                    ]
+                },
+                "numMips": 6
+            }
         }
     ],
+    "PrimaryOutput": {
+        "name": "RenderTarget"
+    },
     "editorGroupNodes": [
         {
             "name": "Ocean Sim",
@@ -2571,8 +2965,8 @@
                 -272.0
             ],
             "size": [
-                1968.0,
-                272.0
+                2016.0,
+                377.0
             ]
         }
     ]
