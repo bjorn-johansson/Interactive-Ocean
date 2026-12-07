@@ -1,5 +1,5 @@
 // Unnamed technique, shader PSOcean
-// Ocean PBR Shader (Cook-Torrance GGX + Split-Sum Sky IBL + Height-Driven Crest SSS + Z-Fog)
+// Ocean PBR Shader (Pure Split-Sum Sky IBL + Transmitted Sky Crest SSS + Snell's-Window Caustics)
 /*$(ShaderResources)*/
 
 #include "CookTorrance.hlsl"
@@ -134,7 +134,7 @@ PSOutput PSOcean(PSInput input)
 
     // 3. Construct world-space normal and horizon-safe reflection vector
     float3 N = normalize(float3(-totalSlope.x, 1.0f, -totalSlope.y));
-    if(/*$(Variable:_eWave)*/)
+    if (/*$(Variable:_eWave)*/)
         N = ApplyEWaveNormal(N, input.baseXZ);
 
     float NdotV = saturate(dot(N, V));
@@ -147,64 +147,28 @@ PSOutput PSOcean(PSInput input)
     float baseRoughness = max(float(/*$(Variable:_WaterRoughness)*/), 0.04f);
     float effectiveRoughness = sqrt(saturate(baseRoughness * baseRoughness + 2.0f * filteredVariance));
 
-    // 5. Direct Solar Disk Specular via CookTorrance.hlsl (directional sun from azimuth/elevation angles)
-    float sunAzimuthRad   = radians(float(/*$(Variable:_SunAzimuth)*/));
-    float sunElevationRad = radians(float(/*$(Variable:_SunElevation)*/));
-
-    float cosElev = cos(sunElevationRad);
-    float3 L_sun = normalize(float3(
-        cosElev * sin(sunAzimuthRad),
-        sin(sunElevationRad),
-        cosElev * cos(sunAzimuthRad)
-    ));
-
-    float3 sunColor = float3(1.00f, 0.96f, 0.88f);
-    float sunIntensity = float(/*$(Variable:_SunIntensity)*/);
-
-    float sunAngularRadius = max(float(/*$(Variable:_SunAngularRadius)*/), 1e-4f);
-    const float virtualSunDist = 10000.0f;
-    float3 virtualSunPos = input.worldPos + L_sun * virtualSunDist;
-    float sunRadius = virtualSunDist * sunAngularRadius;
-
-    float3 areaLightPos;
-    float sunRoughness = effectiveRoughness;
-    float specScale;
-    AreaLightSphere(virtualSunPos, cameraPos, input.worldPos, N,
-                    sunRadius, areaLightPos, sunRoughness, specScale);
-
-    float3 areaDl = areaLightPos - input.worldPos;
-    LightingResult sunLight = ComputeLightingCheap(
-        areaLightPos,
-        cameraPos,
-        sunColor,
-        sunIntensity,
-        dot(areaDl, areaDl),
-        input.worldPos,
-        N,
-        float3(0.0f, 0.0f, 0.0f),
-        0.0f,
-        sunRoughness
-    );
-
     float f0Scalar = float(/*$(Variable:_WaterF0)*/);
     float3 F0 = float3(f0Scalar, f0Scalar, f0Scalar);
 
-    float3 L_area = snormalize(areaDl);
-    float3 V_s = snormalize(cameraPos - input.worldPos);
-    float3 H_area = snormalize(V_s + L_area);
-    float HdotV = dot(H_area, V_s);
+    // =========================================================================
+    // PURE HDRI IBL PIPELINE (Physically Grounded, Energy-Conserving)
+    // =========================================================================
 
-    float3 F_water = FresnelWater(HdotV, F0);
-    float3 F_cook  = max(fresnelSchlick(HdotV, float3(0.04f, 0.04f, 0.04f)), float3(1e-5f, 1e-5f, 1e-5f));
-    float3 directSpecular = sunLight.specular * specScale * (F_water / F_cook);
-
-    // 6. Sky IBL Reflection
+    // 5. Sky IBL Reflection & Upper-Hemisphere Irradiance
     float3 envDiffuse = evalIBLDiffuse(DiffuseIBL, N, V, 0, /*$(Variable:EnvIntensity)*/);
+
+    // Downwelling sky irradiance entering the water surface (upper hemisphere y >= 0)
+    float3 downwellingIrradiance = evalIBLDiffuse(
+        DiffuseIBL,
+        float3(0.0f, 1.0f, 0.0f),
+        V,
+        0,
+        /*$(Variable:EnvIntensity)*/
+    );
 
     float2 scaleBias = EnvBRDFApprox(NdotV, effectiveRoughness);
     float3 envF = saturate(F0 * scaleBias.x + scaleBias.y);
 
-    // Sample with horizon-clamped R (from Section 3) so steep waves never reflect the lower hemisphere
     float mip = effectiveRoughness * 5.0f; // 6 mips -> max mip index 5
     float3 envSpecular = sampleEnvLevel(
         SpecularIBL,
@@ -215,7 +179,7 @@ PSOutput PSOcean(PSInput input)
         mip
     ) * envF;
 
-    // 7. Snell's-Law Refractive Depth, Beer-Lambert Absorption & Volume In-Scattering
+    // 6. Snell's-Law Refractive Depth, Energy-Conserving Caustics & Two-Way Volume Scattering
     float waveHeight = input.displacement.y;
     float waterDepth = max(0.25f, float(/*$(Variable:_Depth)*/) + waveHeight);
 
@@ -227,62 +191,143 @@ PSOutput PSOcean(PSInput input)
     float opticalPath = waterDepth / max(-T.y, 0.15f);
     float2 seabedXZ = input.worldPos.xz + T.xz * opticalPath;
 
+    // Spectral Beer-Lambert extinction (red absorbs fastest, blue penetrates deepest)
     float3 extinctionCoeff = float3(0.42f, 0.14f, 0.07f);
     float3 transmittance = exp(-extinctionCoeff * opticalPath);
 
-    float3 L_water = refract(-L_sun, float3(0.0f, 1.0f, 0.0f), 0.75f);
-    float2 causticXZ = seabedXZ - L_water.xz * (waterDepth / max(-L_water.y, 0.2f));
+    // Caustics redistribute downwelling irradiance (dimming troughs, brightening ridges)
     float causticDistRatio = dist / max(filterStartDist, 1.0f);
     float causticFilter = 1.0f / (1.0f + causticDistRatio * causticDistRatio);
-    float caustics = ComputeProceduralCaustics(causticXZ) * causticFilter * exp(-opticalPath * 0.35f) * saturate(L_sun.y * 2.0f);
+    float caustics = ComputeProceduralCaustics(seabedXZ) * causticFilter * exp(-opticalPath * 0.35f);
+    float causticMod = lerp(0.65f, 1.85f, caustics);
 
-    //draw a square around the area simulated with eWave
+    // Draw a square around the area simulated with eWave
     float eWaveHalfSize = 0.5f * float(/*$(Variable:_EWaveSimSize)*/);
     float2 dBox = abs(input.baseXZ) - eWaveHalfSize;
     float signedDistToEdge = length(max(dBox, 0.0f)) + min(max(dBox.x, dBox.y), 0.0f);
 
-    // Anti-aliased line: at least 12cm wide up close, and at least ~2.5 pixels wide at distance
     float aa = max(fwidth(signedDistToEdge), 1e-4f);
     float lineHalfWidth = max(0.12f, aa * 1.25f);
     float edgeMask = 1.0f - smoothstep(lineHalfWidth - aa, lineHalfWidth + aa, abs(signedDistToEdge));
 
-    float3 edgeAlbedo     = float3(1.0f, 0.25f, 0.10f);
-    float3 seabedAlbedo   = lerp(float3(0.16f, 0.15f, 0.12f), edgeAlbedo, edgeMask);
-    float3 seabedLight    = seabedAlbedo * (envDiffuse + sunColor * sunIntensity * 0.12f * (1.0f + caustics));
+    float3 edgeAlbedo      = float3(1.0f, 0.25f, 0.10f);
+    float3 sandAlbedo      = float3(0.40f, 0.37f, 0.29f); // Linear coastal sand reflectance
+    float3 seabedAlbedo    = lerp(sandAlbedo, edgeAlbedo, edgeMask);
+    float3 seabedLight     = seabedAlbedo * downwellingIrradiance * causticMod;
     float3 refractedBottom = seabedLight * transmittance;
 
-    float3 deepWaterColor = lerp(/*$(Variable:_DeepWaterColor)*/, edgeAlbedo, edgeMask);
-    float sunVolumeGlow   = 0.08f * sunIntensity * (0.4f + 0.6f * saturate(L_sun.y));
-    float3 volumeRadiance = deepWaterColor * (envDiffuse * 2.5f + sunColor * sunVolumeGlow);
-    float3 volumeInscatter = (1.0f - transmittance) * volumeRadiance;
+    // Two-way radiative transfer (downwelling depth + upwelling view path)
+    // Converges cleanly to seabedLight as depth -> 0, and deepWaterColor * downwellingIrradiance as depth -> inf
+    float3 deepWaterColor         = lerp(/*$(Variable:_DeepWaterColor)*/, edgeAlbedo, edgeMask);
+    float3 roundTripTransmittance = exp(-extinctionCoeff * (opticalPath + waterDepth));
+    float3 volumeInscatter        = (1.0f - roundTripTransmittance) * deepWaterColor * downwellingIrradiance;
 
-    // 8. Height-Driven Wave-Crest Subsurface Scattering (SSS)
+    // 7. Height-Driven Wave-Crest Subsurface Scattering (Single Transmitted Sky Lookup)
     float heightMin = float(/*$(Variable:_SSSHeightMin)*/);
     float heightMax = max(float(/*$(Variable:_SSSHeightMax)*/), heightMin + 1e-3f);
     float elevationMask = smoothstep(heightMin, heightMax, waveHeight);
     float crestMask = elevationMask * saturate(0.65f + 0.35f * length(totalSlope));
 
     float3 scatterColor = /*$(Variable:_ScatterColor)*/;
-    float sssStrength = float(/*$(Variable:_SSSStrength)*/);
+    float sssStrength   = float(/*$(Variable:_SSSStrength)*/);
 
-    // Extract dominant light direction from L1 Spherical Harmonics (DiffuseIBL[1..3])
-    // SH L1 order in standard basis: [1] = y, [2] = z, [3] = x (verify sign/order against your SH.hlsli)
-    float3 shDir = float3(
-        dot(DiffuseIBL[3].rgb, float3(0.33f, 0.33f, 0.33f)),
-        dot(DiffuseIBL[1].rgb, float3(0.33f, 0.33f, 0.33f)),
-        dot(DiffuseIBL[2].rgb, float3(0.33f, 0.33f, 0.33f))
+    float3 sssRay = normalize(-V + N * 0.65f);
+    sssRay.y = max(sssRay.y, 0.05f);
+    sssRay = normalize(sssRay);
+
+    float3 transmittedSky = sampleEnvLevel(
+        SpecularIBL,
+        LinearWrap,
+        sssRay,
+        /*$(Variable:EnvRotationY)*/,
+        /*$(Variable:EnvIntensity)*/,
+        3.5f
     );
-    float3 L_sss = (dot(shDir, shDir) > 1e-6f) ? normalize(shDir) : L_sun;
-    float3 sssLight = envDiffuse; // (sunIntensity > 0.0f) ? (sunColor * sunIntensity) : 
-    
-    float3 scatterDir = normalize(L_sss + N * 0.55f);
-    float backLight   = pow(saturate(dot(V, -scatterDir)), 4.0f);
-    float rimScatter  = saturate(dot(N, L_sss) * 0.5f + 0.5f) * pow(1.0f - NdotV, 2.0f);
-    float3 crestSSS   = scatterColor * crestMask * (backLight + 0.25f * rimScatter) * sssLight * sssStrength;
+    float3 crestSSS = scatterColor * crestMask * transmittedSky * sssStrength;
 
-    // 9. Combine Transmitted Sub-Surface Radiance + Surface Reflections
+    // 8. Combine Transmitted Sub-Surface Radiance + Surface Reflections
     float3 underwaterTotal = (1.0f - envF) * (refractedBottom + volumeInscatter + crestSSS);
-    float3 hdrColor = underwaterTotal + envSpecular + directSpecular;
+    float3 hdrColor = underwaterTotal + envSpecular;
+
+    // =========================================================================
+    // LEGACY ANALYTICAL SUN + OLD IBL PATH (preserved in if(false))
+    // =========================================================================
+    if (false)
+    {
+        float sunAzimuthRad   = radians(float(/*$(Variable:_SunAzimuth)*/));
+        float sunElevationRad = radians(float(/*$(Variable:_SunElevation)*/));
+
+        float cosElev = cos(sunElevationRad);
+        float3 L_sun = normalize(float3(
+            cosElev * sin(sunAzimuthRad),
+            sin(sunElevationRad),
+            cosElev * cos(sunAzimuthRad)
+        ));
+
+        float3 sunColor = float3(1.00f, 0.96f, 0.88f);
+        float sunIntensity = float(/*$(Variable:_SunIntensity)*/);
+
+        float sunAngularRadius = max(float(/*$(Variable:_SunAngularRadius)*/), 1e-4f);
+        const float virtualSunDist = 10000.0f;
+        float3 virtualSunPos = input.worldPos + L_sun * virtualSunDist;
+        float sunRadius = virtualSunDist * sunAngularRadius;
+
+        float3 areaLightPos;
+        float sunRoughness = effectiveRoughness;
+        float specScale;
+        AreaLightSphere(virtualSunPos, cameraPos, input.worldPos, N,
+                        sunRadius, areaLightPos, sunRoughness, specScale);
+
+        float3 areaDl = areaLightPos - input.worldPos;
+        LightingResult sunLight = ComputeLightingCheap(
+            areaLightPos,
+            cameraPos,
+            sunColor,
+            sunIntensity,
+            dot(areaDl, areaDl),
+            input.worldPos,
+            N,
+            float3(0.0f, 0.0f, 0.0f),
+            0.0f,
+            sunRoughness
+        );
+
+        float3 L_area = snormalize(areaDl);
+        float3 V_s = snormalize(cameraPos - input.worldPos);
+        float3 H_area = snormalize(V_s + L_area);
+        float HdotV = dot(H_area, V_s);
+
+        float3 F_water = FresnelWater(HdotV, F0);
+        float3 F_cook  = max(fresnelSchlick(HdotV, float3(0.04f, 0.04f, 0.04f)), float3(1e-5f, 1e-5f, 1e-5f));
+        float3 directSpecular = sunLight.specular * specScale * (F_water / F_cook);
+
+        float3 L_water = refract(-L_sun, float3(0.0f, 1.0f, 0.0f), 0.75f);
+        float2 causticXZ = seabedXZ - L_water.xz * (waterDepth / max(-L_water.y, 0.2f));
+        float oldCaustics = ComputeProceduralCaustics(causticXZ) * causticFilter * exp(-opticalPath * 0.35f) * saturate(L_sun.y * 2.0f);
+
+        float3 oldSeabedLight     = seabedAlbedo * (envDiffuse + sunColor * sunIntensity * 0.12f * (1.0f + oldCaustics));
+        float3 oldRefractedBottom = oldSeabedLight * transmittance;
+
+        float sunVolumeGlow      = 0.08f * sunIntensity * (0.4f + 0.6f * saturate(L_sun.y));
+        float3 oldVolumeRadiance = deepWaterColor * (envDiffuse * 2.5f + sunColor * sunVolumeGlow);
+        float3 oldVolumeInscatter = (1.0f - transmittance) * oldVolumeRadiance;
+
+        float3 shDir = float3(
+            dot(DiffuseIBL[3].rgb, float3(0.33f, 0.33f, 0.33f)),
+            dot(DiffuseIBL[1].rgb, float3(0.33f, 0.33f, 0.33f)),
+            dot(DiffuseIBL[2].rgb, float3(0.33f, 0.33f, 0.33f))
+        );
+        float3 L_sss = (dot(shDir, shDir) > 1e-6f) ? normalize(shDir) : L_sun;
+        float3 sssLight = (sunIntensity > 0.0f) ? (sunColor * sunIntensity) : envDiffuse;
+
+        float3 scatterDir = normalize(L_sss + N * 0.55f);
+        float backLight   = pow(saturate(dot(V, -scatterDir)), 4.0f);
+        float rimScatter  = saturate(dot(N, L_sss) * 0.5f + 0.5f) * pow(1.0f - NdotV, 2.0f);
+        float3 oldCrestSSS = scatterColor * crestMask * (backLight + 0.25f * rimScatter) * sssLight * sssStrength;
+
+        float3 oldUnderwaterTotal = (1.0f - envF) * (oldRefractedBottom + oldVolumeInscatter + oldCrestSSS);
+        hdrColor = oldUnderwaterTotal + envSpecular + directSpecular;
+    }
 
     ret.colorTarget = float4(hdrColor, 1.0f);
 

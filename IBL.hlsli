@@ -1,8 +1,4 @@
-// Live importance-sampled IBL against an equirect HDR environment map (no prefilter, no mips).
-// Surfels are sparse so a few dozen taps per evaluation is cheap.
-//
-// Convention: evalIBLDiffuse returns *pre-albedo* light, matching the point-light path
-// (ShadeSurfels writes albedo-free diffuse light; ReconstructSplats multiplies by splat albedo).
+// Live importance-sampled IBL against an equirect HDR environment map.
 
 #ifndef IBL_HLSLI
 #define IBL_HLSLI
@@ -165,13 +161,9 @@ float2 EnvBRDFApprox(float NdotV, float roughness)
 // per-surfel cosine integrator are gone. shBuf holds 9 world-space radiance
 // projections L_lm; evalSHIrradiance folds in the cosine-lobe + 1/pi Lambert
 // factors and returns *pre-albedo diffuse light* (albedo applied at reconstruct).
-//   - n is faced toward the viewer (3DGS normals are arbitrarily oriented).
-//   - EnvIntensity and (1-metallic) applied here, matching the old contract.
-// rotationY is already folded into the coefficients at projection, so it is not
-// needed here.
 float3 evalIBLDiffuse(StructuredBuffer<float4> shBuf, float3 n, float3 v, float metallic, float intensity)
 {
-    float3 nFace = dot(n, v) < 0.0f ? -n : n;
+    float3 nFace = n;//dot(n, v) < 0.0f ? -n : n;
 
     float3 coeffs[9];
     [unroll]
@@ -182,20 +174,17 @@ float3 evalIBLDiffuse(StructuredBuffer<float4> shBuf, float3 n, float3 v, float 
     return irradiance * intensity * (1.0f - metallic);
 }
 
-// Prefiltered specular: split-sum lookup (Karis 2013). The GGX convolution was
-// precomputed per-roughness into PrefilteredEnv's mip chain (EnvPrefilterSpecular),
-// so this is one trilinear tap + an analytic EnvBRDF term — no Monte Carlo, hence
-// no noise and no equirect horizon ring. mip m <-> roughness m/(mipCount-1), so
+// Prefiltered specular: split-sum lookup (Karis 2013). this is an analytic EnvBRDF term,
+// so no noise and no equirect horizon ring. mip m <-> roughness m/(mipCount-1), so
 // roughness maps to mip = roughness*(mipCount-1); hardware trilinear interpolates
 // between the two bracketing roughness levels.
-//   - EnvRotationY is applied HERE (the prefilter baked unrotated), matching skybox.
-//   - EnvIntensity multiplies the sampled radiance, matching sampleEnvLevel.
+// EnvRotationY is applied HERE
 float3 evalIBLSpecular(
     Texture2D<float4> prefiltered, SamplerState samp,
     float3 n, float3 v, float3 albedo, float metallic, float roughness,
     uint mipCount, float rotationY, float intensity)
 {
-    float3 nFace = dot(n, v) < 0.0f ? -n : n;
+    float3 nFace = n;//dot(n, v) < 0.0f ? -n : n;
     float NdotV = saturate(dot(nFace, v));
     float3 F0 = lerp(float3(0.04f, 0.04f, 0.04f), albedo, metallic);
 
@@ -209,4 +198,4 @@ float3 evalIBLSpecular(
     return preColor * (F0 * ab.x + ab.y);
 }
 
-#endif // IBL_HLSLI
+#endif

@@ -5,7 +5,7 @@
         {
             "name": "PrefilterBaseRes",
             "type": "Uint2",
-            "dflt": "256,128"
+            "dflt": "512,256"
         },
         {
             "name": "PrefilterMipCount",
@@ -118,7 +118,7 @@
                     850.0
                 ],
                 "transient": false,
-                "visibility": "Imported",
+                "visibility": "Exported",
                 "format": {
                     "format": "RGBA32_Float"
                 },

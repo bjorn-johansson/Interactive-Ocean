@@ -74,6 +74,7 @@ VSOutput VSmain(VSInput input)
         totalDisplacement.y += _eWaveDisplacementTexture.SampleLevel(LinearClamp, uv, 0).x;
     }
     float3 worldPos = basePos + totalDisplacement;
+    worldPos.y -= 1.f;
 
     ret.position     = mul(float4(worldPos, 1.0f), /*$(Variable:ViewProjMtx)*/);
     ret.worldPos     = worldPos;

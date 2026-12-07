@@ -12,35 +12,35 @@
         {
             "name": "_eWave",
             "type": "Bool",
-            "dflt": "false",
+            "dflt": "true",
             "visibility": "User"
         },
         {
             "name": "_UseLayer1",
             "comment": "enable/disable the layer. They are still computed under the hood.",
             "type": "Bool",
-            "dflt": "True",
+            "dflt": "false",
             "visibility": "User"
         },
         {
             "name": "_UseLayer2",
             "comment": "enable/disable the layer. They are still computed under the hood.",
             "type": "Bool",
-            "dflt": "True",
+            "dflt": "false",
             "visibility": "User"
         },
         {
             "name": "_UseLayer3",
             "comment": "enable/disable the layer. They are still computed under the hood.",
             "type": "Bool",
-            "dflt": "True",
+            "dflt": "false",
             "visibility": "User"
         },
         {
             "name": "_UseLayer4",
             "comment": "enable/disable the layer. They are still computed under the hood.",
             "type": "Bool",
-            "dflt": "True",
+            "dflt": "false",
             "visibility": "User"
         },
         {
@@ -102,7 +102,7 @@
             "name": "_Depth",
             "comment": "depth of the ocean",
             "type": "Float",
-            "dflt": "4",
+            "dflt": "15",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -1107,7 +1107,7 @@
             "name": "_HorizonFogPower",
             "comment": "Sharpness of skybox horizon blend",
             "type": "Float",
-            "dflt": "10",
+            "dflt": "50",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -1146,7 +1146,7 @@
             "name": "_EWaveSimSize",
             "comment": "size of area that is simulated. in meters",
             "type": "Float",
-            "dflt": "100",
+            "dflt": "25",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -1184,7 +1184,7 @@
         {
             "name": "EnvIntensity",
             "type": "Float",
-            "dflt": "1",
+            "dflt": "0.3",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -1208,7 +1208,7 @@
         {
             "name": "ExposureEV",
             "type": "Float",
-            "dflt": "0",
+            "dflt": "-0.5",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -1216,6 +1216,14 @@
                 "max": "5"
             },
             "UIGroup": "PostProcessing"
+        },
+        {
+            "name": "PrefilterBaseResolution",
+            "comment": "base resolution (mip 0) produced by the IBL system. Affects reflection quality.",
+            "type": "Float2",
+            "dflt": "1280,720",
+            "visibility": "User",
+            "UIGroup": "IBL"
         }
     ],
     "shaders": [
@@ -2744,9 +2752,7 @@
                         "dstPin": "resource"
                     },
                     {
-                        "srcPin": "PrefilteredEnv",
-                        "dstNode": "PrefilteredEnv",
-                        "dstPin": "resource"
+                        "srcPin": "PrefilteredEnv"
                     },
                     {
                         "srcPin": "SHBuffer"
@@ -2755,10 +2761,10 @@
                 "fileName": "GoodIBL/GoodIBL.gg",
                 "subGraphData": {
                     "importedResources": [
-                        "EnvTexture",
-                        "PrefilteredEnv"
+                        "EnvTexture"
                     ],
                     "exportedResources": [
+                        "PrefilteredEnv",
                         "SHBuffer"
                     ],
                     "variables": [
@@ -2777,7 +2783,7 @@
                 "variableSettings": [
                     {
                         "name": "PrefilterBaseRes",
-                        "replaceWithValue": "256,128"
+                        "replaceWithStr": "PrefilterBaseResolution"
                     },
                     {
                         "name": "PrefilterMipCount",
@@ -2802,7 +2808,7 @@
                     "format": "RGBA32_Float"
                 },
                 "importedResourceSettings": {
-                    "fileName": "Skyboxes/qwantani_night_puresky_4k.exr",
+                    "fileName": "Skyboxes\\wasteland_clouds_puresky_4k.exr",
                     "fileIsSRGB": false,
                     "makeMips": true,
                     "size": [
@@ -2932,26 +2938,6 @@
                     }
                 ]
             }
-        },
-        {
-            "resourceTexture": {
-                "name": "PrefilteredEnv",
-                "editorPos": [
-                    2337.0,
-                    242.0
-                ],
-                "format": {
-                    "format": "RGBA32_Float"
-                },
-                "size": {
-                    "multiply": [
-                        256,
-                        128,
-                        1
-                    ]
-                },
-                "numMips": 6
-            }
         }
     ],
     "PrimaryOutput": {
@@ -2965,8 +2951,8 @@
                 -272.0
             ],
             "size": [
-                2016.0,
-                377.0
+                2064.0,
+                482.0
             ]
         }
     ]
