@@ -1,30 +1,6 @@
 // Unnamed technique, shader eWavePropagate
 /*$(ShaderResources)*/
-
-#define PONY_PI 3.14159265f
-#define TWO_PONY_PI 6.28318531f
-
-static const uint SIZE = 512;
-static const uint LOG2_SIZE = 9;
-
-float FiniteDepthDispersion(float kMag)
-{
-    //min() is done to avoid doing more expensive tanh calculations when result is known to be very close to 1.
-    return sqrt(/*$(Variable:_Gravity)*/ * kMag * tanh(min(kMag * /*$(Variable:_Depth)*/, 20))); 
-}
-float DeepwaterDispersion(float kMag)
-{
-    return sqrt(/*$(Variable:_Gravity)*/ * kMag);
-}
-float QuantizedDispersion(float kMag)
-{
-    //A quantized dispersion trick from tessendorfs paper, makes dispersion loop based on repeat time
-	//avoids floating point issues as frametime becomes very high.
-    float _RepeatTime = 100; //set random val for now, replace if actually used.
-    float angularFreq = 2.0f * PONY_PI / _RepeatTime;
-    float dispersion = floor(sqrt(/*$(Variable:_Gravity)*/ * kMag) / angularFreq) * angularFreq * /*$(Variable:iTimeDelta)*/;
-    return dispersion;
-}
+#include "eWave.hlsli"
 
 /*$(_compute:CSPropagate)*/(uint3 DTid : SV_DispatchThreadID)
 {
@@ -37,6 +13,10 @@ float QuantizedDispersion(float kMag)
 	//hTilde1 & phiTilde1 in Tessendorfs equations.
 	float4 hv = _FourierDisplacementTexture[DTid.xy];
 
+	float g = /*$(Variable:_Gravity)*/;
+	float dt = /*$(Variable:iTimeDelta)*/;
+	//dt = min(dt, 0.0333f); //could explode if frametime is huge, but probably wont.
+
 	int2 n = int2(DTid.xy);
 	if (n.x >= int(SIZE / 2)) n.x -= int(SIZE);
 	if (n.y >= int(SIZE / 2)) n.y -= int(SIZE);
@@ -44,10 +24,8 @@ float QuantizedDispersion(float kMag)
 	float fWaveDelta = TWO_PONY_PI / /*$(Variable:_EWaveSimSize)*/; // Frequency step size
 	float2 k = float2(n) * fWaveDelta;             // Wave vector in frequency domain
 	float kMag = length(k);                        // Wave magnitude
-	float dispersion = DeepwaterDispersion(kMag);
-	float dt = /*$(Variable:iTimeDelta)*/;
-	dt = min(dt, 0.0333f);
-	float g = /*$(Variable:_Gravity)*/;
+	float dispersion = DeepwaterDispersion(kMag, g);
+
 
 	float dispDt = dispersion * dt;
 

@@ -1143,6 +1143,24 @@
             "UIGroup": "WaterMaterial"
         },
         {
+            "name": "_EWaveResolution",
+            "comment": "On change, you also need to set numthreads in the eWave FFT and IFFT passes, aswell as the variables SIZE and LOG2_SIZE in eWave.hlsli",
+            "type": "Uint2",
+            "dflt": "1024,1024",
+            "visibility": "User",
+            "UIGroup": "eWave"
+        },
+        {
+            "name": "ResetEwave",
+            "type": "Bool",
+            "dflt": "false",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Button"
+            },
+            "UIGroup": "eWave"
+        },
+        {
             "name": "_EWaveSimSize",
             "comment": "size of area that is simulated. in meters",
             "type": "Float",
@@ -1150,14 +1168,14 @@
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
-                "min": "0",
+                "min": "0.1",
                 "max": "512"
             },
             "UIGroup": "eWave"
         },
         {
             "name": "_OcclusionMapSourceScalar",
-            "comment": "Intensity of sources in the occlusion map",
+            "comment": "m/s of waves input by sources in the occlusion map. ",
             "type": "Float",
             "dflt": "0.1",
             "visibility": "User",
@@ -1165,6 +1183,27 @@
                 "UIHint": "Slider",
                 "min": "0",
                 "max": "1"
+            },
+            "UIGroup": "eWave"
+        },
+        {
+            "name": "_ApplyRelaxationTime",
+            "comment": "Wether to apply _EWaveRelaxationTime or not",
+            "type": "Bool",
+            "dflt": "false",
+            "visibility": "User",
+            "UIGroup": "eWave"
+        },
+        {
+            "name": "_EWaveRelaxationTime",
+            "comment": "Modified relaxation time for waves.",
+            "type": "Float",
+            "dflt": "1.f",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0.001",
+                "max": "10"
             },
             "UIGroup": "eWave"
         },
@@ -1224,6 +1263,19 @@
             "dflt": "1280,720",
             "visibility": "User",
             "UIGroup": "IBL"
+        },
+        {
+            "name": "_EWavePosition",
+            "comment": "position of the eWave sim in XZ space.",
+            "type": "Float2",
+            "dflt": "0,0",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "-50",
+                "max": "50"
+            },
+            "UIGroup": "eWave"
         }
     ],
     "shaders": [
@@ -1328,7 +1380,7 @@
             "fileName": "eWaveFFT.hlsl",
             "entryPoint": "CSHorizontalFFT",
             "NumThreads": [
-                512,
+                1024,
                 1,
                 1
             ],
@@ -1353,7 +1405,7 @@
             "fileName": "eWaveFFT.hlsl",
             "entryPoint": "CSVerticalFFT",
             "NumThreads": [
-                512,
+                1024,
                 1,
                 1
             ],
@@ -1608,24 +1660,40 @@
             ]
         },
         {
-            "name": "CSAddDisturbance",
+            "name": "CSeWaveAddDisturbance",
             "fileName": "Disturbance.hlsl",
             "entryPoint": "CSAddDisturbance",
             "resources": [
                 {
-                    "name": "_DisturbanceTexture",
-                    "access": "UAV",
+                    "name": "_OcclusionMap",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "viewType": "Float"
+                    }
+                },
+                {
+                    "name": "_PrevPos",
+                    "access": "SRV",
+                    "type": "Buffer",
+                    "buffer": {
+                        "type": "Float2"
+                    }
+                },
+                {
+                    "name": "_EWaveStateTexture",
+                    "access": "SRV",
                     "type": "Texture",
                     "texture": {
                         "viewType": "Float2"
                     }
                 },
                 {
-                    "name": "_OcclusionMap",
-                    "access": "SRV",
+                    "name": "_DisturbanceTexture",
+                    "access": "UAV",
                     "type": "Texture",
                     "texture": {
-                        "viewType": "Uint"
+                        "viewType": "Float2"
                     }
                 },
                 {
@@ -1640,6 +1708,10 @@
             "samplers": [
                 {
                     "name": "LinearWrap"
+                },
+                {
+                    "name": "LinearClamp",
+                    "addressMode": "Clamp"
                 }
             ]
         },
@@ -1660,7 +1732,7 @@
             "fileName": "eWaveHorizontalIFFT.hlsl",
             "entryPoint": "CSHorizontalIFFT",
             "NumThreads": [
-                512,
+                1024,
                 1,
                 1
             ],
@@ -1677,7 +1749,7 @@
             "fileName": "eWaveVerticalIFFT.hlsl",
             "entryPoint": "CSVerticalIFFT",
             "NumThreads": [
-                512,
+                1024,
                 1,
                 1
             ],
@@ -1694,6 +1766,50 @@
                     "name": "_FourierTexture",
                     "access": "SRV",
                     "type": "Texture"
+                }
+            ]
+        },
+        {
+            "name": "CSeWaveTrim",
+            "fileName": "CSeWaveTrim.hlsl",
+            "resources": [
+                {
+                    "name": "_OcclusionMap",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "viewType": "Float"
+                    }
+                },
+                {
+                    "name": "_PrevPos",
+                    "access": "UAV",
+                    "type": "Buffer",
+                    "buffer": {
+                        "type": "Float2"
+                    }
+                },
+                {
+                    "name": "_EWaveStateTexture",
+                    "access": "UAV",
+                    "type": "Texture",
+                    "texture": {
+                        "viewType": "Float2"
+                    }
+                },
+                {
+                    "name": "_DisturbanceTexture",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "viewType": "Float2"
+                    }
+                }
+            ],
+            "samplers": [
+                {
+                    "name": "LinearClamp",
+                    "addressMode": "Clamp"
                 }
             ]
         },
@@ -1821,6 +1937,10 @@
         },
         {
             "fileName": "GoodIBL/SH.hlsli",
+            "type": "Shader"
+        },
+        {
+            "fileName": "eWave.hlsli",
             "type": "Shader"
         }
     ],
@@ -2179,8 +2299,8 @@
             "actionDrawCall": {
                 "name": "Node",
                 "editorPos": [
-                    3205.0,
-                    -186.0
+                    3605.0,
+                    -187.0
                 ],
                 "linkProperties": [
                     {},
@@ -2206,8 +2326,8 @@
                 "connections": [
                     {
                         "srcPin": "_eWaveDisplacementTexture",
-                        "dstNode": "eWave Vertical IFFT",
-                        "dstPin": "_OutputTexture"
+                        "dstNode": "eWave Trim",
+                        "dstPin": "_EWaveStateTexture"
                     },
                     {
                         "srcPin": "_OceanDisplacementTextures",
@@ -2216,8 +2336,8 @@
                     },
                     {
                         "srcPin": "_eWaveDisplacementTexturePS",
-                        "dstNode": "eWave Vertical IFFT",
-                        "dstPin": "_OutputTexture"
+                        "dstNode": "eWave Trim",
+                        "dstPin": "_EWaveStateTexture"
                     },
                     {
                         "srcPin": "_OceanSlopeTextures",
@@ -2275,7 +2395,7 @@
                         "node": "AddDisturbance"
                     },
                     {
-                        "node": "_DisturbanceTexture"
+                        "node": "DisturbanceTexture"
                     },
                     {
                         "node": "eWave Horizontal FFT"
@@ -2283,7 +2403,9 @@
                     {
                         "node": "eWave Propagate"
                     },
-                    {}
+                    {
+                        "node": "PrevPos"
+                    }
                 ],
                 "depthTarget": {
                     "node": "DepthTarget",
@@ -2295,8 +2417,8 @@
             "resourceTexture": {
                 "name": "RenderTarget",
                 "editorPos": [
-                    2807.0,
-                    178.0
+                    3207.0,
+                    177.0
                 ],
                 "format": {
                     "format": "RGBA32_Float"
@@ -2312,8 +2434,8 @@
             "resourceTexture": {
                 "name": "DepthTarget",
                 "editorPos": [
-                    2987.0,
-                    130.0
+                    3387.0,
+                    129.0
                 ],
                 "format": {
                     "format": "D32_Float"
@@ -2329,8 +2451,8 @@
             "actionComputeShader": {
                 "name": "DrawSkybox",
                 "editorPos": [
-                    2943.0,
-                    175.0
+                    3343.0,
+                    174.0
                 ],
                 "linkProperties": [
                     {},
@@ -2362,8 +2484,8 @@
             "actionComputeShader": {
                 "name": "BuildIndices",
                 "editorPos": [
-                    2925.0,
-                    66.0
+                    3325.0,
+                    65.0
                 ],
                 "linkProperties": [
                     {}
@@ -2391,8 +2513,8 @@
             "resourceBuffer": {
                 "name": "_OceanIndices",
                 "editorPos": [
-                    2755.0,
-                    76.0
+                    3155.0,
+                    75.0
                 ],
                 "transient": false,
                 "format": {
@@ -2408,8 +2530,8 @@
                 "name": "DummyBuffer",
                 "comment": "Indexed drawing requires a vertex buffer",
                 "editorPos": [
-                    2914.0,
-                    12.0
+                    3314.0,
+                    11.0
                 ],
                 "format": {
                     "type": "Float"
@@ -2420,8 +2542,8 @@
             "resourceTexture": {
                 "name": "OcclusionMap",
                 "editorPos": [
-                    1681.0,
-                    -478.0
+                    1667.0,
+                    -605.0
                 ],
                 "transient": false,
                 "visibility": "Imported",
@@ -2450,8 +2572,8 @@
             "actionComputeShader": {
                 "name": "AddDisturbance",
                 "editorPos": [
-                    1858.0,
-                    -526.0
+                    1861.0,
+                    -564.0
                 ],
                 "condition": {
                     "variable1": "_eWave",
@@ -2460,17 +2582,29 @@
                 "linkProperties": [
                     {},
                     {},
+                    {},
+                    {},
                     {}
                 ],
                 "connections": [
                     {
-                        "srcPin": "_DisturbanceTexture",
-                        "dstNode": "_DisturbanceTexture",
+                        "srcPin": "_OcclusionMap",
+                        "dstNode": "OcclusionMap",
                         "dstPin": "resource"
                     },
                     {
-                        "srcPin": "_OcclusionMap",
-                        "dstNode": "OcclusionMap",
+                        "srcPin": "_PrevPos",
+                        "dstNode": "PrevPos",
+                        "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "_EWaveStateTexture",
+                        "dstNode": "EWaveStateTexture",
+                        "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "_DisturbanceTexture",
+                        "dstNode": "DisturbanceTexture",
                         "dstPin": "resource"
                     },
                     {
@@ -2480,35 +2614,30 @@
                     }
                 ],
                 "shader": {
-                    "name": "CSAddDisturbance"
+                    "name": "CSeWaveAddDisturbance"
                 },
                 "dispatchSize": {
-                    "multiply": [
-                        512,
-                        512,
-                        1
-                    ]
+                    "variable": {
+                        "name": "_EWaveResolution"
+                    }
                 }
             }
         },
         {
             "resourceTexture": {
-                "name": "_DisturbanceTexture",
+                "name": "DisturbanceTexture",
                 "comment": "h(x,t) and phi(x,t) in Tessendorfs literature",
                 "editorPos": [
-                    1659.0,
-                    -526.0
+                    1635.0,
+                    -446.0
                 ],
-                "transient": false,
                 "format": {
                     "format": "RG32_Float"
                 },
                 "size": {
-                    "multiply": [
-                        512,
-                        512,
-                        1
-                    ]
+                    "variable": {
+                        "name": "_EWaveResolution"
+                    }
                 }
             }
         },
@@ -2535,18 +2664,16 @@
             "resourceTexture": {
                 "name": "FourierDisturbanceTexture",
                 "editorPos": [
-                    1927.0,
+                    1914.0,
                     -430.0
                 ],
                 "format": {
                     "format": "RGBA32_Float"
                 },
                 "size": {
-                    "multiply": [
-                        512,
-                        512,
-                        1
-                    ]
+                    "variable": {
+                        "name": "_EWaveResolution"
+                    }
                 }
             }
         },
@@ -2581,10 +2708,18 @@
                     "name": "CSeWaveHorizontalFFT"
                 },
                 "dispatchSize": {
+                    "variable": {
+                        "name": "_EWaveResolution"
+                    },
                     "multiply": [
+                        0,
                         1,
-                        512,
                         1
+                    ],
+                    "postAdd": [
+                        1,
+                        0,
+                        0
                     ]
                 }
             }
@@ -2593,8 +2728,8 @@
             "actionComputeShader": {
                 "name": "eWave Vertical FFT",
                 "editorPos": [
-                    2359.0,
-                    -526.0
+                    2356.0,
+                    -520.0
                 ],
                 "condition": {
                     "variable1": "_eWave",
@@ -2620,10 +2755,18 @@
                     "name": "CSeWaveVerticalFFT"
                 },
                 "dispatchSize": {
+                    "variable": {
+                        "name": "_EWaveResolution"
+                    },
                     "multiply": [
+                        0,
                         1,
-                        512,
                         1
+                    ],
+                    "postAdd": [
+                        1,
+                        0,
+                        0
                     ]
                 }
             }
@@ -2632,8 +2775,8 @@
             "actionComputeShader": {
                 "name": "eWave Propagate",
                 "editorPos": [
-                    2552.0,
-                    -478.0
+                    2549.0,
+                    -472.0
                 ],
                 "condition": {
                     "variable1": "_eWave",
@@ -2653,11 +2796,9 @@
                     "name": "CSeWavePropagate"
                 },
                 "dispatchSize": {
-                    "multiply": [
-                        512,
-                        512,
-                        1
-                    ]
+                    "variable": {
+                        "name": "_EWaveResolution"
+                    }
                 }
             }
         },
@@ -2665,8 +2806,8 @@
             "actionComputeShader": {
                 "name": "eWave Horizontal IFFT",
                 "editorPos": [
-                    2805.0,
-                    -478.0
+                    2804.0,
+                    -472.0
                 ],
                 "condition": {
                     "variable1": "_eWave",
@@ -2686,10 +2827,18 @@
                     "name": "CSeWaveHorizontalIFFT"
                 },
                 "dispatchSize": {
+                    "variable": {
+                        "name": "_EWaveResolution"
+                    },
                     "multiply": [
+                        0,
                         1,
-                        512,
                         1
+                    ],
+                    "postAdd": [
+                        1,
+                        0,
+                        0
                     ]
                 }
             }
@@ -2698,8 +2847,8 @@
             "actionComputeShader": {
                 "name": "eWave Vertical IFFT",
                 "editorPos": [
-                    2983.0,
-                    -526.0
+                    2982.0,
+                    -519.0
                 ],
                 "condition": {
                     "variable1": "_eWave",
@@ -2725,10 +2874,18 @@
                     "name": "CSeWaveVerticalIFFT"
                 },
                 "dispatchSize": {
+                    "variable": {
+                        "name": "_EWaveResolution"
+                    },
                     "multiply": [
+                        0,
                         1,
-                        512,
                         1
+                    ],
+                    "postAdd": [
+                        1,
+                        0,
+                        0
                     ]
                 }
             }
@@ -2737,8 +2894,8 @@
             "actionSubGraph": {
                 "name": "GoodIBL",
                 "editorPos": [
-                    2508.0,
-                    191.0
+                    2908.0,
+                    190.0
                 ],
                 "linkProperties": [
                     {},
@@ -2800,8 +2957,8 @@
             "resourceTexture": {
                 "name": "EnvTexture",
                 "editorPos": [
-                    2379.0,
-                    191.0
+                    2779.0,
+                    190.0
                 ],
                 "visibility": "Imported",
                 "format": {
@@ -2824,8 +2981,8 @@
             "actionComputeShader": {
                 "name": "PostProcessing",
                 "editorPos": [
-                    3681.0,
-                    2.0
+                    4081.0,
+                    1.0
                 ],
                 "linkProperties": [
                     {},
@@ -2869,8 +3026,8 @@
             "reroute": {
                 "name": "Node 2",
                 "editorPos": [
-                    2715.0,
-                    -91.0
+                    3115.0,
+                    -92.0
                 ],
                 "linkProperties": [
                     {}
@@ -2888,8 +3045,8 @@
             "reroute": {
                 "name": "Node 3",
                 "editorPos": [
-                    2757.0,
-                    -75.0
+                    3157.0,
+                    -76.0
                 ],
                 "linkProperties": [
                     {}
@@ -2907,8 +3064,8 @@
             "resourceTexture": {
                 "name": "DisplayTarget",
                 "editorPos": [
-                    3524.0,
-                    66.0
+                    3924.0,
+                    65.0
                 ],
                 "format": {
                     "format": "RGBA8_Unorm"
@@ -2924,8 +3081,8 @@
             "reroute": {
                 "name": "Node 4",
                 "editorPos": [
-                    3531.0,
-                    229.0
+                    3931.0,
+                    228.0
                 ],
                 "linkProperties": [
                     {}
@@ -2937,6 +3094,121 @@
                         "dstPin": "PrefilteredEnv"
                     }
                 ]
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "eWave Trim",
+                "editorPos": [
+                    3173.0,
+                    -612.0
+                ],
+                "linkProperties": [
+                    {},
+                    {},
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "_OcclusionMap",
+                        "dstNode": "OcclusionMap",
+                        "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "_PrevPos",
+                        "dstNode": "Node 6",
+                        "dstPin": "Pin"
+                    },
+                    {
+                        "srcPin": "_EWaveStateTexture",
+                        "dstNode": "Node 5",
+                        "dstPin": "Pin"
+                    },
+                    {
+                        "srcPin": "_DisturbanceTexture",
+                        "dstNode": "eWave Vertical IFFT",
+                        "dstPin": "_OutputTexture"
+                    }
+                ],
+                "shader": {
+                    "name": "CSeWaveTrim"
+                },
+                "dispatchSize": {
+                    "variable": {
+                        "name": "_EWaveResolution"
+                    }
+                }
+            }
+        },
+        {
+            "resourceBuffer": {
+                "name": "PrevPos",
+                "editorPos": [
+                    1683.0,
+                    -547.0
+                ],
+                "transient": false,
+                "format": {
+                    "type": "Float2"
+                }
+            }
+        },
+        {
+            "reroute": {
+                "name": "Node 5",
+                "editorPos": [
+                    2181.0,
+                    -555.0
+                ],
+                "linkProperties": [
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "Pin",
+                        "dstNode": "AddDisturbance",
+                        "dstPin": "_EWaveStateTexture"
+                    }
+                ]
+            }
+        },
+        {
+            "reroute": {
+                "name": "Node 6",
+                "editorPos": [
+                    2181.0,
+                    -571.0
+                ],
+                "linkProperties": [
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "Pin",
+                        "dstNode": "AddDisturbance",
+                        "dstPin": "_PrevPos"
+                    }
+                ]
+            }
+        },
+        {
+            "resourceTexture": {
+                "name": "EWaveStateTexture",
+                "comment": "h(x,t) and phi(x,t) in Tessendorfs literature",
+                "editorPos": [
+                    1638.0,
+                    -494.0
+                ],
+                "transient": false,
+                "format": {
+                    "format": "RG32_Float"
+                },
+                "size": {
+                    "variable": {
+                        "name": "_EWaveResolution"
+                    }
+                }
             }
         }
     ],
@@ -2951,8 +3223,31 @@
                 -272.0
             ],
             "size": [
-                2064.0,
-                482.0
+                2080.0,
+                304.0
+            ],
+            "color": [
+                1.0,
+                0.0,
+                1.0,
+                0.25
+            ]
+        },
+        {
+            "name": "eWave",
+            "position": [
+                1584.0,
+                -656.0
+            ],
+            "size": [
+                1856.0,
+                304.0
+            ],
+            "color": [
+                0.0,
+                1.0,
+                1.0,
+                0.25
             ]
         }
     ]

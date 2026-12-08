@@ -21,10 +21,10 @@ struct PSOutput
 float3 ApplyEWaveNormal(float3 oceanNormal, float2 baseXZ)
 {
     float eWaveSimSize = /*$(Variable:_EWaveSimSize)*/;
-    const float texelStep = 1.0f / 512.0f;
+    const float texelStep = 1.0f / float(/*$(Variable:_EWaveResolution)*/.x);
     float dx = eWaveSimSize * texelStep;
 
-    float2 uv = (baseXZ / eWaveSimSize) + 0.5f;
+    float2 uv = (baseXZ - /*$(Variable:_EWavePosition)*/) / eWaveSimSize + 0.5f;
     float2 edgeFade = smoothstep(0.0f, 0.05f, uv) * (1.0f - smoothstep(0.95f, 1.0f, uv));
     float mask = edgeFade.x * edgeFade.y;
 
@@ -203,7 +203,7 @@ PSOutput PSOcean(PSInput input)
 
     // Draw a square around the area simulated with eWave
     float eWaveHalfSize = 0.5f * float(/*$(Variable:_EWaveSimSize)*/);
-    float2 dBox = abs(input.baseXZ) - eWaveHalfSize;
+    float2 dBox = abs(input.baseXZ - /*$(Variable:_EWavePosition)*/) - eWaveHalfSize;
     float signedDistToEdge = length(max(dBox, 0.0f)) + min(max(dBox.x, dBox.y), 0.0f);
 
     float aa = max(fwidth(signedDistToEdge), 1e-4f);

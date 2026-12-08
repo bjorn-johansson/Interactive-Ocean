@@ -70,11 +70,11 @@ VSOutput VSmain(VSInput input)
     if(/*$(Variable:_eWave)*/)
     {
         float eWaveSimSize = /*$(Variable:_EWaveSimSize)*/;
-        float2 uv = basePos.xz / eWaveSimSize + 0.5f;
+        float2 uv = (basePos.xz - /*$(Variable:_EWavePosition)*/) / eWaveSimSize + 0.5f;
         totalDisplacement.y += _eWaveDisplacementTexture.SampleLevel(LinearClamp, uv, 0).x;
     }
     float3 worldPos = basePos + totalDisplacement;
-    worldPos.y -= 1.f;
+    //worldPos.y -= 1.f;
 
     ret.position     = mul(float4(worldPos, 1.0f), /*$(Variable:ViewProjMtx)*/);
     ret.worldPos     = worldPos;
