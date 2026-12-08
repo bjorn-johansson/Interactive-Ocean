@@ -26,7 +26,7 @@
             "name": "_UseLayer2",
             "comment": "enable/disable the layer. They are still computed under the hood.",
             "type": "Bool",
-            "dflt": "false",
+            "dflt": "true",
             "visibility": "User"
         },
         {
@@ -1164,7 +1164,7 @@
             "name": "_EWaveSimSize",
             "comment": "size of area that is simulated. in meters",
             "type": "Float",
-            "dflt": "25",
+            "dflt": "50",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
@@ -1177,7 +1177,7 @@
             "name": "_OcclusionMapSourceScalar",
             "comment": "m/s of waves input by sources in the occlusion map. ",
             "type": "Float",
-            "dflt": "0.1",
+            "dflt": "0",
             "visibility": "User",
             "UISettings": {
                 "UIHint": "Slider",
