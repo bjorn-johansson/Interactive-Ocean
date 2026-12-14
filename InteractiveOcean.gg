@@ -1276,6 +1276,28 @@
                 "max": "50"
             },
             "UIGroup": "eWave"
+        },
+        {
+            "name": "_BrushRadius",
+            "type": "Float",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "1"
+            },
+            "UIGroup": "eWave"
+        },
+        {
+            "name": "_BrushStrength",
+            "type": "Float",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Slider",
+                "min": "0",
+                "max": "1"
+            },
+            "UIGroup": "eWave"
         }
     ],
     "shaders": [
@@ -3223,8 +3245,8 @@
                 -272.0
             ],
             "size": [
-                2080.0,
-                304.0
+                2096.0,
+                339.0
             ],
             "color": [
                 1.0,
@@ -3240,8 +3262,8 @@
                 -656.0
             ],
             "size": [
-                1856.0,
-                304.0
+                1872.0,
+                339.0
             ],
             "color": [
                 0.0,
