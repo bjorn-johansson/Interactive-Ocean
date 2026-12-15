@@ -17,13 +17,13 @@ struct PSOutput
 {
     float4 colorTarget : SV_Target0;
 };
-
 float3 ApplyEWaveNormal(float3 oceanNormal, float2 baseXZ)
 {
     float eWaveSimSize = /*$(Variable:_EWaveSimSize)*/;
     const float texelStep = 1.0f / float(/*$(Variable:_EWaveResolution)*/.x);
     float dx = eWaveSimSize * texelStep;
 
+    // baseXZ must be the UNDISPLACED vertex XZ (before adding .zw in the vertex shader)
     float2 uv = (baseXZ - /*$(Variable:_EWavePosition)*/) / eWaveSimSize + 0.5f;
     float2 edgeFade = smoothstep(0.0f, 0.05f, uv) * (1.0f - smoothstep(0.95f, 1.0f, uv));
     float mask = edgeFade.x * edgeFade.y;
@@ -32,20 +32,32 @@ float3 ApplyEWaveNormal(float3 oceanNormal, float2 baseXZ)
     if (mask <= 0.0f)
         return oceanNormal;
 
-    // Forward differences (3 taps) for slopes dh/dx and dh/dz
-    float hC = _eWaveDisplacementTexturePS.SampleLevel(LinearClamp, uv, 0).x;
-    float hR = _eWaveDisplacementTexturePS.SampleLevel(LinearClamp, uv + float2(texelStep, 0.0f), 0).x;
-    float hU = _eWaveDisplacementTexturePS.SampleLevel(LinearClamp, uv + float2(0.0f, texelStep), 0).x;
+    // Sample .xzw = (height, Dx, Dz) using the same 3 taps
+    float3 sC = _eWaveDisplacementTexturePS.SampleLevel(LinearClamp, uv, 0).xzw;
+    float3 sR = _eWaveDisplacementTexturePS.SampleLevel(LinearClamp, uv + float2(texelStep, 0.0f), 0).xzw;
+    float3 sU = _eWaveDisplacementTexturePS.SampleLevel(LinearClamp, uv + float2(0.0f, texelStep), 0).xzw;
 
-    float dhdx = ((hR - hC) / dx) * mask;
-    float dhdz = ((hU - hC) / dx) * mask;
+    // Match whatever scalar you multiply .zw by in the vertex shader (1.0f if unscaled)
+    float horizScale = 1.0f;
+
+    float3 dR = (sR - sC) * mask;
+    float3 dU = (sU - sC) * mask;
+
+    // Displaced surface tangents along +X and +Z
+    float3 Tx = float3(dx + dR.y * horizScale, dR.x, dR.z * horizScale);
+    float3 Tz = float3(dU.y * horizScale, dU.x, dx + dU.z * horizScale);
+
+    // True eWave normal from cross(Tz, Tx), converted to slope (dh/dx, dh/dz)
+    float3 eWaveN = cross(Tz, Tx);
+    float2 eWaveSlope = -eWaveN.xz / max(eWaveN.y, 1e-4f);
 
     // Combine slopes with existing ocean normal (N = normalize(-dh/dx, 1, -dh/dz))
     float2 oceanSlope = -oceanNormal.xz / max(oceanNormal.y, 1e-4f);
-    float2 totalSlope = oceanSlope + float2(dhdx, dhdz);
+    float2 totalSlope = oceanSlope + eWaveSlope;
 
     return normalize(float3(-totalSlope.x, 1.0f, -totalSlope.y));
 }
+
 
 // Exact Schlick Fresnel for dielectric water (avoids sclamp horizon attenuation in CookTorrance.hlsl)
 float3 FresnelWater(float cosTheta, float3 F0)
@@ -328,7 +340,8 @@ PSOutput PSOcean(PSInput input)
         float3 oldUnderwaterTotal = (1.0f - envF) * (oldRefractedBottom + oldVolumeInscatter + oldCrestSSS);
         hdrColor = oldUnderwaterTotal + envSpecular + directSpecular;
     }
-
+//if (edgeMask < 0.5f)
+//    hdrColor.r = 0.5f + 0.5f * dot(N, V); // > 0.5 = facing camera, < 0.5 = facing away
     ret.colorTarget = float4(hdrColor, 1.0f);
 
     return ret;

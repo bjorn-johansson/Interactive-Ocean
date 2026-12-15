@@ -13,7 +13,7 @@
     float3 dir = normalize(worldFar.xyz / worldFar.w - /*$(Variable:CameraPos)*/);
 
     float2 uvEq = equirectUV(dir, /*$(Variable:EnvRotationY)*/);
-    float3 env = EnvTexture.SampleLevel(EnvSampler, uvEq, 0).rgb * /*$(Variable:EnvIntensity)*/; //blur/lod background by changing mip
+    float3 env = EnvTexture.SampleLevel(EnvSampler, uvEq, 1).rgb * /*$(Variable:EnvIntensity)*/; //blur/lod background by changing mip
     _RenderTarget[DTid.xy] = float4(env, 1.0f);
 }
 

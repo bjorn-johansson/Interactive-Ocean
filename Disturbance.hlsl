@@ -75,7 +75,14 @@ bool screenToWaterXZ(float2 mousePx, float2 resolution, float4x4 invViewProj, fl
     return (t > 0.0f);
 }
 
-void applyMouseDisturbance(float2 worldXZ, float O, float dt, float eWaveSimSize, inout float2 prevUV, inout float Sh, inout float Sv)
+float2 evalSwirlDisplacement(float2 rel, float2 dragDelta, float invR2)
+{
+    float s2 = dot(rel, rel) * invR2;
+    float2 relPerp = float2(-rel.y, rel.x);
+    return exp(-s2) * (dragDelta - (2.0f * dot(relPerp, dragDelta) * invR2) * relPerp);
+}
+
+void applyMouseDisturbance(float2 worldXZ, float texelSize, inout float O, float dt, inout float Sv)
 {
     float4 mouseCurr = /*$(Variable:MouseState)*/;
     float4 mousePrev = /*$(Variable:MouseStateLastFrame)*/;
@@ -84,7 +91,7 @@ void applyMouseDisturbance(float2 worldXZ, float O, float dt, float eWaveSimSize
 
     float2 viewport = /*$(Variable:RenderTargetResolution)*/.xy;
     float4x4 invVP  = /*$(Variable:InvViewProjMtx)*/;
-    float radius    = max(float(/*$(Variable:_BrushRadius)*/), 0.05f);
+    float radius    = max(float(/*$(Variable:_BrushRadius)*/), texelSize);
     float strength  = float(/*$(Variable:_BrushStrength)*/);
     float safeDt    = max(dt, 1e-4f);
 
@@ -92,64 +99,38 @@ void applyMouseDisturbance(float2 worldXZ, float O, float dt, float eWaveSimSize
     if (!screenToWaterXZ(mouseCurr.xy, viewport, invVP, 0.0f, currXZ))
         return;
 
-    float2 rel = worldXZ - currXZ;
-    float r2   = dot(rel, rel) / (radius * radius);
-    if (r2 > 6.0f)
+    float2 rel  = worldXZ - currXZ;
+    float dist  = length(rel);
+    float r     = dist / radius;
+    float r2    = r * r;
+    if (r2 > 4.0f)
         return;
 
-    // Left-click (rising edge): smooth hemispherical impulse
-    if (mouseCurr.z > 0.5f && mousePrev.z <= 0.5f && r2 < 1.0f)
-    {
-        float r    = sqrt(r2);
-        float dome = sqrt(max(0.0f, 1.0f - r2)) * smoothstep(1.0f, 0.75f, r);
-        Sv -= (strength / safeDt) * dome * O;
-    }
-
-    // Right-click: directional buildup + rotational swirl & central funnel
     if (mouseCurr.w > 0.5f)
     {
-        float falloff  = exp(-r2) * O;
-        float speedMag = 0.0f;
+        O *= smoothstep(radius - texelSize, radius, dist);
+    }
 
-        if (mousePrev.w > 0.5f)
-        {
-            float2 prevXZ;
-            if (screenToWaterXZ(mousePrev.xy, viewport, invVP, 0.0f, prevXZ))
-            {
-                float2 dragDelta = currXZ - prevXZ;
-                float dragLen = length(dragDelta);
-                if (dragLen > 1e-5f)
-                {
-                    float maxDrag = radius * 1.5f;
-                    if (dragLen > maxDrag)
-                        dragDelta *= maxDrag / dragLen;
+    float falloff = exp(-2.0f * r2) * O;
 
-                    // 1. Linear drag of existing wave state
-                    prevUV -= (dragDelta * falloff) / eWaveSimSize;
+    // Left-click (rising edge): instantaneous blast / impact pressure impulse into Sv
+    if (mouseCurr.z > 0.5f && mousePrev.z <= 0.5f)
+    {
+        Sv -= (strength / safeDt) * falloff;
+    }
 
-                    // 2. Directional bow wave buildup ahead of cursor
-                    float2 dragVel = dragDelta / safeDt;
-                    speedMag = length(dragVel);
-                    Sv += strength * (dot(rel, dragVel) / radius) * falloff;
-                }
-            }
-        }
-
-        // 3. Tangential swirl advection + central whirlpool depression
-        float2 tangent = float2(-rel.y, rel.x);
-        float swirlRate = (2.5f + min(speedMag / radius, 4.0f)) * safeDt;
-        prevUV -= (tangent * swirlRate * falloff) / eWaveSimSize;
-
-        float funnel = exp(-r2 * 2.5f) * O;
-        Sh -= strength * 0.08f * (0.35f + min(speedMag / radius, 2.0f)) * funnel;
+    // Right-click (held): continuous downward surface pressure force into Sv
+    if (mouseCurr.w > 0.5f)
+    {
+        Sv -= strength * falloff;
     }
 }
 
 
 
+
 /*$(_compute:CSAddDisturbance)*/(uint3 DTid : SV_DispatchThreadID)
 {
-
 	float eWaveSimSize = float(/*$(Variable:_EWaveSimSize)*/);
     float dt = float(/*$(Variable:iTimeDelta)*/);
 	//dt = min(dt, 0.0333f); //could explode if frametime is huge, but probably wont.
@@ -157,19 +138,20 @@ void applyMouseDisturbance(float2 worldXZ, float O, float dt, float eWaveSimSize
 
     // Map texel center [0, 1] to world XZ centered at origin
     uint2 res = /*$(Variable:_EWaveResolution)*/;
+    float texelSize = eWaveSimSize / float(res.x);
 	float2 simUV = (float2(DTid.xy) + 0.5f) / float2(res);
     float2 worldXZ = (simUV - 0.5f) * eWaveSimSize + /*$(Variable:_EWavePosition)*/;
 
     // Reproject into previous frame's window UV
     float2 prevUV = simUV + (/*$(Variable:_EWavePosition)*/ - _PrevPos[0]) / eWaveSimSize;
-    const float O = saturate(_OcclusionMap.SampleLevel(LinearClamp, simUV, 0).x);
+    float O = saturate(_OcclusionMap.SampleLevel(LinearClamp, simUV, 0).x);
 
     //eq 75, sources, could potentially use a separate map from occluders.
     float Sh = (1.0f - O) * float(/*$(Variable:_OcclusionMapSourceScalar)*/);
 
     //TODO: add in impulses and general drift here
     float Sv = 0.f;
-    applyMouseDisturbance(worldXZ, O, dt, eWaveSimSize, prevUV, Sh, Sv);
+    applyMouseDisturbance(worldXZ, texelSize, O, dt, Sv);
 
     bool inBounds = all(prevUV >= 0.0f) && all(prevUV <= 1.0f);
     float2 hv = inBounds ? _EWaveStateTexture.SampleLevel(LinearClamp, prevUV, 0).xy : 0.0f;

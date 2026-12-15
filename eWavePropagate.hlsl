@@ -4,11 +4,12 @@
 
 /*$(_compute:CSPropagate)*/(uint3 DTid : SV_DispatchThreadID)
 {
-	if (all(DTid.xy == uint2(0, 0)))
-	{
-		_FourierDisplacementTexture[DTid.xy] = float4(0.f,0.f,0.f,0.f);
-		return;
-	}
+if (all(DTid.xy == uint2(0, 0)) || DTid.x == (SIZE / 2) || DTid.y == (SIZE / 2))
+{
+    _FourierDisplacementTexture[DTid.xy]   = float4(0.f, 0.f, 0.f, 0.f);
+    _FourierHorizontalDispTexture[DTid.xy] = float4(0.f, 0.f, 0.f, 0.f);
+    return;
+}
         
 	//hTilde1 & phiTilde1 in Tessendorfs equations.
 	float4 hv = _FourierDisplacementTexture[DTid.xy];
@@ -33,18 +34,21 @@
 	float2 h2 = cos(dispDt) * hv.xy + (kMag / dispersion) * sin(dispDt) * hv.zw;
 	float2 v2 = cos(dispDt) * hv.zw - (g / dispersion) * sin(dispDt) * hv.xy;
 
-	//possibly horizontal disp? check eq 47 in paper. TODO
-	//// Multiplying complex h2 (re, im) by -i yields (im, -re)
-	//float choppiness = 3.3f;
-	//float2 kNorm = k / kMag;
-	//float2 minusI_h2 = float2(h2.y, -h2.x);
+	// Horizontal displacement (eq 47): multiplying complex h2 (re, im) by -i yields (im, -re)
+	// negate so vertices converge at crests
+	float2 kNorm = k / kMag;
+	float2 minusI_h2 = float2(h2.y, -h2.x);
 
-	//float2 dxTilde = choppiness * kNorm.x * minusI_h2;
-	//float2 dzTilde = choppiness * kNorm.y * minusI_h2;
-	_FourierDisplacementTexture[DTid.xy] = float4(h2,v2);
+	float2 dxTilde = -kNorm.x * minusI_h2;
+	float2 dzTilde = -kNorm.y * minusI_h2;
+
+
+	_FourierDisplacementTexture[DTid.xy]   = float4(h2, v2);
+	_FourierHorizontalDispTexture[DTid.xy] = float4(dxTilde, dzTilde);
 }
 
 /*
 Shader Resources:
 	Texture _FourierDisplacementTexture (as UAV)
+	Texture _FourierHorizontalDispTexture (as UAV)
 */
