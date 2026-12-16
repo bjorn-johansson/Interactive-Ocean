@@ -340,8 +340,8 @@ PSOutput PSOcean(PSInput input)
         float3 oldUnderwaterTotal = (1.0f - envF) * (oldRefractedBottom + oldVolumeInscatter + oldCrestSSS);
         hdrColor = oldUnderwaterTotal + envSpecular + directSpecular;
     }
-//if (edgeMask < 0.5f)
-//    hdrColor.r = 0.5f + 0.5f * dot(N, V); // > 0.5 = facing camera, < 0.5 = facing away
+    //if (edgeMask < 0.5f)
+    //    hdrColor.r = 0.5f + 0.5f * dot(N, V); // > 0.5 = facing camera, < 0.5 = facing away
     ret.colorTarget = float4(hdrColor, 1.0f);
 
     return ret;

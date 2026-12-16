@@ -82,7 +82,7 @@ float2 evalSwirlDisplacement(float2 rel, float2 dragDelta, float invR2)
     return exp(-s2) * (dragDelta - (2.0f * dot(relPerp, dragDelta) * invR2) * relPerp);
 }
 
-void applyMouseDisturbance(float2 worldXZ, float texelSize, inout float O, float dt, inout float Sv)
+void applyMouseDisturbance(float2 worldXZ, float texelSize, inout float O, float dt, inout float Sh, inout float Sv)
 {
     float4 mouseCurr = /*$(Variable:MouseState)*/;
     float4 mousePrev = /*$(Variable:MouseStateLastFrame)*/;
@@ -106,23 +106,55 @@ void applyMouseDisturbance(float2 worldXZ, float texelSize, inout float O, float
     if (r2 > 4.0f)
         return;
 
+    float staticO = O;
+
+    // Right-click (held): moving occluder + wake generation
     if (mouseCurr.w > 0.5f)
     {
-        O *= smoothstep(radius - texelSize, radius, dist);
-    }
+        if (/*$(Variable:_DragDisplacesWaterHeight)*/)
+        {
+            // smooth occlusion and directional volume displacement into Sh
+            float t     = saturate(r);
+            float hullO = t * t * (3.0f - 2.0f * t); // smoothstep(0, radius, dist)
+            O *= hullO;
 
-    float falloff = exp(-2.0f * r2) * O;
+            if (mousePrev.w > 0.5f && dist < radius)
+            {
+                float2 prevXZ;
+                if (screenToWaterXZ(mousePrev.xy, viewport, invVP, 0.0f, prevXZ))
+                {
+                    float2 dragDelta = currXZ - prevXZ;
+                    float dragLen = length(dragDelta);
+                    if (dragLen > 1e-5f)
+                    {
+                        float maxDrag = radius * 2.0f;
+                        if (dragLen > maxDrag)
+                            dragDelta *= maxDrag / dragLen;
+
+                        float2 dragVel = dragDelta / safeDt;
+                        float dO_dr    = (6.0f * t * (1.0f - t)) / radius;
+                        float2 gradO   = (dist > 1e-5f) ? (rel / dist) * dO_dr : 0.0f;
+
+                        // Sh = draft * dot(vel, grad(O)): pushes water up ahead, pulls down behind
+                        Sh += strength * dot(dragVel, gradO) * staticO;
+                    }
+                }
+            }
+        }
+        else
+        {
+            // Sharp-edged occluder + continuous downward surface pressure force into Sv
+            O *= smoothstep(radius - texelSize, radius, dist);
+            float falloff = exp(-2.0f * r2) * O;
+            Sv -= strength * falloff;
+        }
+    }
 
     // Left-click (rising edge): instantaneous blast / impact pressure impulse into Sv
     if (mouseCurr.z > 0.5f && mousePrev.z <= 0.5f)
     {
+        float falloff = exp(-2.0f * r2) * O;
         Sv -= (strength / safeDt) * falloff;
-    }
-
-    // Right-click (held): continuous downward surface pressure force into Sv
-    if (mouseCurr.w > 0.5f)
-    {
-        Sv -= strength * falloff;
     }
 }
 
@@ -151,7 +183,7 @@ void applyMouseDisturbance(float2 worldXZ, float texelSize, inout float O, float
 
     //TODO: add in impulses and general drift here
     float Sv = 0.f;
-    applyMouseDisturbance(worldXZ, texelSize, O, dt, Sv);
+    applyMouseDisturbance(worldXZ, texelSize, O, dt, Sh, Sv);
 
     bool inBounds = all(prevUV >= 0.0f) && all(prevUV <= 1.0f);
     float2 hv = inBounds ? _EWaveStateTexture.SampleLevel(LinearClamp, prevUV, 0).xy : 0.0f;

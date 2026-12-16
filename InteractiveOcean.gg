@@ -1310,6 +1310,14 @@
                 "max": "1"
             },
             "UIGroup": "eWave"
+        },
+        {
+            "name": "_DragDisplacesWaterHeight",
+            "comment": "Adds water in front and removes water behind of the mouse drag",
+            "type": "Bool",
+            "dflt": "true",
+            "visibility": "User",
+            "UIGroup": "eWave"
         }
     ],
     "shaders": [
@@ -3393,8 +3401,8 @@
                 -272.0
             ],
             "size": [
-                2112.0,
-                374.0
+                2128.0,
+                409.0
             ],
             "color": [
                 1.0,
@@ -3410,8 +3418,8 @@
                 -752.0
             ],
             "size": [
-                1888.0,
-                384.0
+                1904.0,
+                419.0
             ],
             "color": [
                 0.0,

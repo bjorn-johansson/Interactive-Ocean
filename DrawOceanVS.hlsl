@@ -71,7 +71,7 @@ VSOutput VSmain(VSInput input)
     {
         float eWaveSimSize = /*$(Variable:_EWaveSimSize)*/;
         float2 uv = (basePos.xz - /*$(Variable:_EWavePosition)*/) / eWaveSimSize + 0.5f;
-        float3 disp = _eWaveDisplacementTexture.SampleLevel(LinearClamp, uv, 0).zxw;
+        float3 disp = _eWaveDisplacementTexture.SampleLevel(LinearClamp, uv, 0).zxw; //read as yDisplacement, velocitypotential, xDisplacement, zDisplacement. should probably be x,y,z,vp instead
         disp.xz *= /*$(Variable:HorizontalStrength)*/;
         totalDisplacement += disp;
     }
